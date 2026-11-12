@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Nhấn để chú chim vỗ cánh, bay qua các chướng ngại vật càng xa càng tốt. Rèn tập trung và phản xạ, có ba mức độ khó.",
+  "description": "Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ.",
   "homepage": "https://tsudev.com",
   "author": "tsudev",
   "license": "UNLICENSED",

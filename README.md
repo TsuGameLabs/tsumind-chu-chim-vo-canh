@@ -2,13 +2,13 @@
 
 # Chú Chim Vỗ Cánh
 
-Nhấn để chú chim vỗ cánh, bay qua các chướng ngại vật càng xa càng tốt. Rèn tập trung và phản xạ, có ba mức độ khó.
+Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ.
 
 Một sản phẩm của [tsudev](https://tsudev.com).
 
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
 - **Thể loại**: Trò chơi hành động
-- **Tên miền dự kiến**: `https://chu-chim-vo-canh.tsudev.com` (chưa trỏ DNS - xem `logs/STATE.md`)
+- **Tên miền**: https://chu-chim-vo-canh.tsudev.com (Cloudflare Pages `tsudev-chu-chim-vo-canh`)
 - **Repo**: `TsuGameLabs/tsudev-chu-chim-vo-canh` (private) - danh mục chung ở `TsuGameLabs/tsudev-game-kit`.
 
 ## Chạy trong 5 phút

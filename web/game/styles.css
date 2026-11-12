@@ -127,4 +127,15 @@ canvas{background:#87CEEB;display:block;border-radius:6px;box-shadow:0 8px 30px 
   #game-over {
     top: 56%;
   }
+
+  /* HUD gọn một hàng: ô Level trùng với thẻ Level bên cạnh nên ẩn trên màn hẹp */
+  #hud #best-hud {
+    display: none;
+  }
+
+  #hud .hud-item {
+    min-height: 34px;
+    padding: 6px 9px;
+    gap: 5px;
+  }
 }

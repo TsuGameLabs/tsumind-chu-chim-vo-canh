@@ -4,6 +4,15 @@
 
 ## [Chưa phát hành]
 
+### Đổi
+- Bản sắc riêng Núi Cấm (12/11/2026, chủ project chọn): nhân vật chim sáo, chướng ngại là vách đá có rêu / rễ treo,
+  nền dãy Thất Sơn có tượng Phật trên đỉnh, mây mù, hàng thốt nốt, ruộng lúa, cuộn thị sai; vẽ thủ tục trên canvas
+  (`web/game/canh-nui-cam.js`), bỏ spritesheet cũ. Sáu chặng: Chân núi, Hồ Thủy Liêm, Rừng thốt nốt, Vách đá, Mây mù,
+  Vồ Bồ Hong. Canvas vẽ theo `devicePixelRatio` (sắc nét).
+
+### Thêm
+- Vật phẩm trái thốt nốt giữa các vách đá: +2 điểm (Level vẫn tính theo số vách đá đã vượt); ô HUD "Thốt nốt" (12/11/2026).
+
 ### Bảo mật
 - CSP bỏ `'unsafe-inline'` (script-src + style-src) (12/11/2026): game không có mã / kiểu nội tuyến, chỉ cần bỏ khỏi `style-src`.
 - `kiem-tra` (khung): chặn `'unsafe-inline'` trong `_headers`, `<script>` / `<style>` / `style=""` / `on*=""` nội tuyến
@@ -15,5 +24,6 @@
   chân trang, token, bộ favicon / og-image / manifest), CSP, cổng kiểm `kiem-tra` + CI + hook gitleaks.
 
 ### Sửa
+- `<html data-theme="dark">`, `<body data-platform="web">`: token màu tsudev có giá trị (12/11/2026).
 - `kiem-tra`: trong bản build bỏ qua `http://localhost` trần (không cổng, không đường dẫn) - thư viện dùng làm URL gốc
   để phân tích đường dẫn, không gọi mạng; mã nguồn vẫn bắt mọi dạng (12/11/2026).

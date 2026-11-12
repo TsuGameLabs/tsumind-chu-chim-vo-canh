@@ -92,6 +92,7 @@ export class AudioManager {
 
   playFlap () { if (this.muted) return; if (this.sfx && this.sfx.flap) this._playBuffer(this.sfx.flap); else this._playOsc('sine', 600, 0, 0.12) }
   playScore () { if (this.muted) return; if (this.sfx && this.sfx.score) this._playBuffer(this.sfx.score); else this._playOsc('triangle', 900, 0, 0.22) }
+  playCollect () { if (this.muted) return; this._playOsc('sine', 1320, 0, 0.18) }
   playHit () { if (this.muted) return; if (this.sfx && this.sfx.hit) this._playBuffer(this.sfx.hit); else this._playOsc('square', 120, 0, 0.5) }
   setMuted (v) { this.muted = !!v }
 }

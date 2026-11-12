@@ -1,13 +1,12 @@
 import { ECS } from '../engine/ecs.js'
 import { Input } from '../engine/input.js'
 import { fitCanvasToScreen } from '../engine/resolution.js'
-import { loadAssets } from '../engine/assets.js'
-import { SpriteBatch } from '../engine/spritebatch.js'
 import { AudioManager } from '../engine/audio.js'
 import { physicsSystem } from '../engine/physics.js'
 import { createBird, createPipePair } from './entities.js'
 import { spawnPipePair, updatePipesPool, checkCollisions } from './systems.js'
 import Leaderboard from './leaderboard.js'
+import { BANG_MAU, veNen, veVachDa, veTraiThotNot, veChimSao, veMatDat } from './canh-nui-cam.js'
 
 const defaultConfig = {
   gravity: 0.25,
@@ -18,19 +17,15 @@ const defaultConfig = {
 }
 
 const LEVEL_FLOW = [
-  { name: 'Khởi động', minScore: 0, nextScore: 4, gravity: 0.22, jump_force: -5.1, pipe_speed: 1.25, pipe_spawn_rate: 1850, gap_size: 156 },
-  { name: 'Lướt gió', minScore: 4, nextScore: 9, gravity: 0.23, jump_force: -5.15, pipe_speed: 1.55, pipe_spawn_rate: 1720, gap_size: 146 },
-  { name: 'Tăng tốc', minScore: 9, nextScore: 15, gravity: 0.24, jump_force: -5.2, pipe_speed: 1.9, pipe_spawn_rate: 1580, gap_size: 132 },
-  { name: 'Gió mạnh', minScore: 15, nextScore: 22, gravity: 0.25, jump_force: -5.25, pipe_speed: 2.25, pipe_spawn_rate: 1450, gap_size: 118 },
-  { name: 'Đường hẹp', minScore: 22, nextScore: 31, gravity: 0.26, jump_force: -5.35, pipe_speed: 2.55, pipe_spawn_rate: 1320, gap_size: 106 },
-  { name: 'Cao thủ', minScore: 31, nextScore: null, gravity: 0.27, jump_force: -5.45, pipe_speed: 2.85, pipe_spawn_rate: 1200, gap_size: 96 }
+  { name: 'Chân núi', minScore: 0, nextScore: 4, gravity: 0.22, jump_force: -5.1, pipe_speed: 1.25, pipe_spawn_rate: 1850, gap_size: 156 },
+  { name: 'Hồ Thủy Liêm', minScore: 4, nextScore: 9, gravity: 0.23, jump_force: -5.15, pipe_speed: 1.55, pipe_spawn_rate: 1720, gap_size: 146 },
+  { name: 'Rừng thốt nốt', minScore: 9, nextScore: 15, gravity: 0.24, jump_force: -5.2, pipe_speed: 1.9, pipe_spawn_rate: 1580, gap_size: 132 },
+  { name: 'Vách đá', minScore: 15, nextScore: 22, gravity: 0.25, jump_force: -5.25, pipe_speed: 2.25, pipe_spawn_rate: 1450, gap_size: 118 },
+  { name: 'Mây mù', minScore: 22, nextScore: 31, gravity: 0.26, jump_force: -5.35, pipe_speed: 2.55, pipe_spawn_rate: 1320, gap_size: 106 },
+  { name: 'Vồ Bồ Hong', minScore: 31, nextScore: null, gravity: 0.27, jump_force: -5.45, pipe_speed: 2.85, pipe_spawn_rate: 1200, gap_size: 96 }
 ]
 
-const VISUAL_THEMES = {
-  day: { skyTop: '#7dd3f7', skyBottom: '#b7ecff', pipe: '#20945a', pipeDark: '#176b42', ground: '#9a642e' },
-  sunset: { skyTop: '#f5a15d', skyBottom: '#ffd186', pipe: '#2f9b70', pipeDark: '#207052', ground: '#8c4f2d' },
-  night: { skyTop: '#111c35', skyBottom: '#243d66', pipe: '#34b27a', pipeDark: '#1f7b55', ground: '#5f4630' }
-}
+const VISUAL_THEMES = BANG_MAU
 
 let config = { ...defaultConfig }
 function applyDefaultSettings () {
@@ -62,8 +57,6 @@ const ecs = new ECS()
 const input = new Input(window)
 const audio = new AudioManager()
 await audio.loadFromAssets()
-const assets = await loadAssets()
-const batch = new SpriteBatch(assets.image, assets.frames)
 
 const state = {
   canvasWidth: logicalWidth,
@@ -74,7 +67,10 @@ const state = {
   spawnTimer: 0,
   running: false,
   gameOver: false,
-  score: 0,
+  score: 0, // = cot + 2 x trai
+  cot: 0, // số vách đá đã vượt - quyết định Level
+  trai: 0, // số trái thốt nốt đã nhặt
+  cuon: 0, // quãng đường đã bay (px) - cuộn các lớp nền
   levelIndex: 0,
   visualTheme: 'day',
   nextPipeNumber: 1,
@@ -106,6 +102,7 @@ const columnValEl = document.getElementById('columnVal')
 const scoreValEl = document.getElementById('scoreVal')
 const levelHudValEl = document.getElementById('levelHudVal')
 const themeSelectEl = document.getElementById('bird-theme-select')
+const fruitValEl = document.getElementById('fruitVal')
 
 const leaderboard = new Leaderboard()
 
@@ -163,14 +160,14 @@ function applyLevelConfig (index) {
 }
 
 function updateProgressiveLevel () {
-  const nextIndex = levelForScore(state.score)
+  const nextIndex = levelForScore(state.cot)
   if (nextIndex !== state.levelIndex) applyLevelConfig(nextIndex)
   else updateLevelPanel()
 }
 
 function updateLevelPanel () {
   const level = LEVEL_FLOW[state.levelIndex] || LEVEL_FLOW[0]
-  const current = Math.max(0, state.score - level.minScore)
+  const current = Math.max(0, state.cot - level.minScore)
   const target = level.nextScore == null ? Math.max(1, current) : Math.max(1, level.nextScore - level.minScore)
   const shown = level.nextScore == null ? `${current}+` : `${current}/${target}`
   if (levelValueEl) levelValueEl.textContent = String(state.levelIndex + 1)
@@ -181,10 +178,11 @@ function updateLevelPanel () {
 }
 
 function updateGameStatusScore () {
-  const currentColumn = state.score + 1
-  const suffix = state.score === 0 ? '0' : String(state.score)
+  const currentColumn = state.cot + 1
+  const suffix = String(state.score)
   if (columnValEl) columnValEl.textContent = String(currentColumn)
   if (scoreValEl) scoreValEl.textContent = suffix
+  if (fruitValEl) fruitValEl.textContent = String(state.trai)
   if (levelHudValEl) levelHudValEl.textContent = String(state.levelIndex + 1)
   if (gameStatusScoreEl) {
     gameStatusScoreEl.textContent = `Level ${state.levelIndex + 1} · Cột: ${currentColumn} · Điểm: ${suffix}`
@@ -202,11 +200,14 @@ function resetGame () {
     ecs.getComponent(p.top, 'position').x = -999
     ecs.getComponent(p.bottom, 'position').x = -999
     p.active = false
+    p.trai = null
   }
   state.spawnTimer = 0
   state.running = false
   state.gameOver = false
   state.score = 0
+  state.cot = 0
+  state.trai = 0
   state.levelIndex = 0
   state.nextPipeNumber = 1
   applyLevelConfig(0)
@@ -365,6 +366,8 @@ function update (dt) {
     state.birdAnim.index = (state.birdAnim.index + 1) % 3
   }
   if (state.paused) return
+  // nền vẫn trôi chậm khi chờ bắt đầu; dừng khi thua
+  if (!state.gameOver) state.cuon += (state.running ? config.pipe_speed : 0.4) * dt * 60
   updateGameStatusScore()
   if (state.running && !state.gameOver) {
     state.spawnTimer += dt * 1000
@@ -384,6 +387,7 @@ function update (dt) {
       const topRect = ecs.getComponent(pair.top, 'rect')
       if (topPos.x + topRect.w < birdPos.x) {
         pair.scored = true
+        state.cot += 1
         state.score += 1
         audio.playScore()
         updateProgressiveLevel()
@@ -391,14 +395,29 @@ function update (dt) {
         // scoreDisplay intentionally left absent (numbers are shown on pipes)
       }
     }
+    // trái thốt nốt: +2 điểm (không tính vào tiến độ Level)
+    const birdCircle = ecs.getComponent(birdEntity, 'circle')
+    for (const pair of state.pipesPool) {
+      const tr = pair.trai
+      if (!pair.active || !tr || tr.nhat) continue
+      const tx = ecs.getComponent(pair.top, 'position').x + tr.dx
+      const dx = birdPos.x - tx; const dy = birdPos.y - tr.y
+      if (dx * dx + dy * dy <= (birdCircle.r + tr.r) * (birdCircle.r + tr.r)) {
+        tr.nhat = true
+        state.trai += 1
+        state.score += 2
+        audio.playCollect()
+        updateGameStatusScore()
+      }
+    }
     if (checkCollisions(state, ecs)) {
       state.gameOver = true
       audio.playHit()
       // show DOM game-over overlay
       if (gameOverEl) {
-        gameOverText.textContent = 'Thua - Nhấn để chơi lại'
+        gameOverText.textContent = 'Chim sáo đã va vách đá!'
         if (gameOverScoreEl) {
-          gameOverScoreEl.textContent = `Bạn đã đạt Level ${state.levelIndex + 1}, đến cột thứ ${state.score + 1} và có ${state.score} điểm.`
+          gameOverScoreEl.textContent = `Level ${state.levelIndex + 1} (${LEVEL_FLOW[state.levelIndex].name}): vượt ${state.cot} vách đá, nhặt ${state.trai} trái thốt nốt - ${state.score} điểm.`
         }
         if (gameStatusScoreEl) gameStatusScoreEl.classList.add('hidden')
         gameOverEl.classList.remove('hidden')
@@ -415,65 +434,44 @@ function update (dt) {
 
 function render () {
   const theme = VISUAL_THEMES[state.visualTheme] || VISUAL_THEMES.day
-  ctx.clearRect(0, 0, canvas.width, canvas.height)
-  const sky = ctx.createLinearGradient(0, 0, 0, logicalHeight)
-  sky.addColorStop(0, theme.skyTop)
-  sky.addColorStop(1, theme.skyBottom)
-  ctx.fillStyle = sky
-  ctx.fillRect(0, 0, logicalWidth, logicalHeight)
-  if (state.visualTheme === 'day') {
-    batch.draw('background', 0, 0)
-    batch.flush(ctx)
-  }
+  // canvas có độ phân giải thật theo màn hình (engine/resolution.js); vẽ theo toạ độ logic 320x480
+  ctx.setTransform(canvas.width / logicalWidth, 0, 0, canvas.height / logicalHeight, 0, 0)
+  veNen(ctx, theme, state.cuon, logicalWidth, logicalHeight, state.groundHeight)
+  const t = performance.now() / 1000
   for (const pair of state.pipesPool) {
     if (!pair.active) continue
     const topPos = ecs.getComponent(pair.top, 'position')
     const topRect = ecs.getComponent(pair.top, 'rect')
     const botPos = ecs.getComponent(pair.bottom, 'position')
     const botRect = ecs.getComponent(pair.bottom, 'rect')
-    ctx.fillStyle = theme.pipe
-    ctx.fillRect(topPos.x, topPos.y, topRect.w, topRect.h)
-    ctx.fillRect(botPos.x, botPos.y, botRect.w, botRect.h)
-    ctx.fillStyle = theme.pipeDark
-    ctx.fillRect(topPos.x + topRect.w - 7, topPos.y, 7, topRect.h)
-    ctx.fillRect(botPos.x + botRect.w - 7, botPos.y, 7, botRect.h)
+    veVachDa(ctx, theme, topPos.x, topPos.y, topRect.w, topRect.h, true, pair.hat || 1)
+    veVachDa(ctx, theme, botPos.x, botPos.y, botRect.w, botRect.h, false, (pair.hat || 1) + 7)
     if (state.debug) {
-      ctx.strokeStyle = 'yellow'; ctx.strokeRect(topPos.x, topPos.y, topRect.w, topRect.h)
+      ctx.strokeStyle = 'yellow'; ctx.lineWidth = 1; ctx.strokeRect(topPos.x, topPos.y, topRect.w, topRect.h)
       ctx.strokeRect(botPos.x, botPos.y, botRect.w, botRect.h)
     }
-    // draw column number in the center of the gap
+    if (pair.trai && !pair.trai.nhat) veTraiThotNot(ctx, topPos.x + pair.trai.dx, pair.trai.y, pair.trai.r, t)
+    // số thứ tự vách đá ở giữa khe
     if (pair.value !== undefined) {
-      try {
-        ctx.fillStyle = '#FFFFFF'
-        ctx.font = '16px Arial'
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        const columnCenterX = topPos.x + (topRect.w / 2)
-        const offsetFromMouth = Math.min(24, config.gap_size * 0.2)
-        const columnCenterY = topPos.y + topRect.h + offsetFromMouth
-        ctx.fillText(String(pair.value), columnCenterX, columnCenterY)
-      } catch (e) {}
+      ctx.fillStyle = theme.so
+      ctx.font = 'bold 15px system-ui, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.55)'; ctx.shadowBlur = 3
+      const offsetFromMouth = Math.min(24, config.gap_size * 0.2)
+      ctx.fillText(String(pair.value), topPos.x + (topRect.w / 2), topPos.y + topRect.h + offsetFromMouth)
+      ctx.shadowBlur = 0
     }
   }
   const birdPos = ecs.getComponent(birdEntity, 'position')
-  // compute draw Y with idle bob when not running
   let drawY = birdPos.y
   if (!state.running && !state.gameOver) drawY += Math.sin(performance.now() * 0.004) * 6
-  const birdFrame = 'bird' + (state.birdAnim.index || 0)
-  // compute tilt/rotation from velocity
   const vel = ecs.getComponent(birdEntity, 'velocity')
   const targetAngle = Math.max(-0.9, Math.min(1.2, (vel.y || 0) * 0.06))
   const dtForSmooth = (state._lastDt !== undefined) ? state._lastDt : 0.016
   state.birdAngle = (state.birdAngle === undefined) ? targetAngle : state.birdAngle + (targetAngle - state.birdAngle) * Math.min(1, dtForSmooth * 12)
-  batch.draw(birdFrame, birdPos.x, drawY, { rotation: state.birdAngle })
-  batch.flush(ctx)
-  if (state.visualTheme === 'day') {
-    batch.draw('ground', 0, logicalHeight - state.groundHeight, { rect: null })
-    batch.flush(ctx)
-  } else {
-    ctx.fillStyle = theme.ground
-    ctx.fillRect(0, logicalHeight - state.groundHeight, logicalWidth, state.groundHeight)
-  }
+  veMatDat(ctx, theme, state.cuon, logicalWidth, logicalHeight, state.groundHeight)
+  veChimSao(ctx, birdPos.x, drawY, state.birdAngle, state.gameOver ? 1 : (state.birdAnim.index || 0), theme.vienChim)
   if (state.debug) {
     const bc = ecs.getComponent(birdEntity, 'circle')
     ctx.strokeStyle = 'red'; ctx.beginPath(); ctx.arc(birdPos.x, birdPos.y, bc.r, 0, Math.PI * 2); ctx.stroke()

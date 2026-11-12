@@ -28,6 +28,15 @@ export function spawnPipePair (state, ecs, pair, config) {
   ecs.getComponent(pair.bottom, 'position').y = bottomY
   pair.active = true
   pair.scored = false
+  pair.hat = Math.floor(Math.random() * 1e9) // hình vách đá riêng cho mỗi cặp
+  // trái thốt nốt nằm giữa cặp này và cặp kế tiếp, quanh độ cao khe (từ cột thứ 3, xác suất 45%)
+  pair.trai = null
+  if ((state.nextPipeNumber || 1) >= 3 && Math.random() < 0.45) {
+    const khoangCach = config.pipe_speed * 60 * config.pipe_spawn_rate / 1000
+    const giuaKhe = topH + gap / 2
+    const y = Math.max(40, Math.min(state.canvasHeight - state.groundHeight - 40, giuaKhe + (Math.random() - 0.5) * 80))
+    pair.trai = { dx: topRect.w + Math.max(20, (khoangCach - topRect.w) / 2), y, r: 7, nhat: false }
+  }
   // assign an incremental visible number to this pipe pair (1,2,3...)
   if (typeof state.nextPipeNumber === 'undefined') state.nextPipeNumber = 1
   pair.value = state.nextPipeNumber
