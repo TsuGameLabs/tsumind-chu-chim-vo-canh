@@ -4,6 +4,11 @@
 
 ## [Chưa phát hành]
 
+### Bảo mật
+- CSP bỏ `'unsafe-inline'` (script-src + style-src) (12/11/2026): game không có mã / kiểu nội tuyến, chỉ cần bỏ khỏi `style-src`.
+- `kiem-tra` (khung): chặn `'unsafe-inline'` trong `_headers`, `<script>` / `<style>` / `style=""` / `on*=""` nội tuyến
+  trong HTML và chuỗi `style=""` trong mã nguồn JS.
+
 ### Thêm
 - Repo độc lập trong hệ sinh thái tsudev (12/11/2026): bộ quy ước tsudev v3.5.0, nhận diện tsudev (siêu dữ liệu,
   chân trang, token, bộ favicon / og-image / manifest), CSP, cổng kiểm `kiem-tra` + CI + hook gitleaks.
