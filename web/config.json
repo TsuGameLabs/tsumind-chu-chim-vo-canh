@@ -1,0 +1,21 @@
+{
+  "id": "chu-chim-vo-canh",
+  "name": "Chu Chim Vo Canh",
+  "version": "0.1.0",
+  "entry": "main.js",
+  "assetsPath": "./assets",
+  "gravity": 0.25,
+  "jump_force": -5,
+  "pipe_speed": 2,
+  "pipe_spawn_rate": 1500,
+  "gap_size": 120,
+  "settings": {
+    "difficulty": "normal",
+    "backgroundColor": "#00aaff",
+    "gravity": 0.25,
+    "jump_force": -5,
+    "pipe_speed": 2,
+    "pipe_spawn_rate": 1500,
+    "gap_size": 120
+  }
+}

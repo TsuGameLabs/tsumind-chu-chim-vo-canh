@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="344" viewBox="0 0 320 344">
+  <rect x="0" y="0" width="320" height="160" fill="#87CEEB" />
+  <g id="bird" transform="translate(40,160)">
+    <circle cx="12" cy="12" r="12" fill="#FFD54F" />
+  </g>
+  <g id="pipes" transform="translate(0,184)">
+    <rect x="0" y="0" width="52" height="120" fill="#2E7D32" />
+    <rect x="64" y="0" width="52" height="120" fill="#1B5E20" />
+  </g>
+  <rect x="0" y="304" width="320" height="40" fill="#8B5A2B" />
+</svg>

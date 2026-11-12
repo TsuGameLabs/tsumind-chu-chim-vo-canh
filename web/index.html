@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <!-- tsudev:dau - ECOSYSTEM_IDENTITY.md mục 2.2 (sinh bởi tsudev-game-kit/tools/chuan-hoa-tsudev.py) -->
+    <title>Chú Chim Vỗ Cánh | tsudev</title>
+    <meta name="description" content="Nhấn để chú chim vỗ cánh, bay qua các chướng ngại vật càng xa càng tốt. Rèn tập trung và phản xạ, có ba mức độ khó." />
+    <meta name="theme-color" content="#EEF4FB" />
+    <link rel="canonical" href="https://chu-chim-vo-canh.tsudev.com/" />
+    <meta property="og:site_name" content="tsudev" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Chú Chim Vỗ Cánh" />
+    <meta property="og:description" content="Nhấn để chú chim vỗ cánh, bay qua các chướng ngại vật càng xa càng tốt. Rèn tập trung và phản xạ, có ba mức độ khó." />
+    <meta property="og:image" content="https://chu-chim-vo-canh.tsudev.com/og-image.png" />
+    <meta property="og:url" content="https://chu-chim-vo-canh.tsudev.com/" />
+    <meta property="og:locale" content="vi_VN" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="./favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+    <link rel="stylesheet" href="./shared/tokens.css" />
+    <link rel="stylesheet" href="./shared/tsudev-chan-trang.css" />
+    <script defer src="./shared/tsudev-chan-trang.js"></script>
+    <!-- /tsudev:dau -->
+  <link rel="stylesheet" href="game/styles.css" />
+  <link rel="stylesheet" href="./shared/game-system.css" />
+  <link rel="stylesheet" href="./shared/game-polish.css" />
+  <link rel="stylesheet" href="./shared/ui-system.css" />
+  <script defer src="./shared/game-polish.js"></script>
+</head>
+<body>
+  <div id="controls" class="topbar">
+    <div id="hud" class="ui">
+      <div class="hud-row">
+        <div id="column-hud" class="hud-item">Cột: <span id="columnVal" class="hud-value">1</span></div>
+        <div id="score-hud" class="hud-item">Điểm: <span id="scoreVal" class="hud-value">0</span></div>
+        <div id="best-hud" class="hud-item">Level: <span id="levelHudVal" class="hud-value">1</span></div>
+      </div>
+    </div>
+    <div id="ui" class="controls">
+      <div id="level-panel" class="game-hud-pill">
+        <span>Level <strong id="level-value" class="game-level-value">1</strong></span>
+        <span id="level-name" class="game-level-name">Khởi động</span>
+        <span id="level-progress-text">0/4</span>
+      </div>
+      <select id="bird-theme-select" class="top-select" aria-label="Chủ đề">
+        <option value="day">Bầu trời</option>
+        <option value="sunset">Hoàng hôn</option>
+        <option value="night">Ban đêm</option>
+      </select>
+      <button id="restart-btn">Khởi động lại</button>
+      <button id="leaderboard-btn">Bảng xếp hạng</button>
+      <button id="settings-btn">Cài đặt</button>
+    </div>
+  </div>
+
+  <div id="game-root">
+    <canvas id="game-canvas" width="320" height="480"></canvas>
+    <div id="game-status-score" class="hidden">Điểm: 0</div>
+    <div id="ready-indicator" class="hidden">Nhấp để bắt đầu</div>
+
+    <div id="game-over" class="hidden">
+      <div class="over-inner">
+        <div id="game-over-text">Thua - Nhấn để chơi lại</div>
+        <div id="game-over-score" class="over-detail">Điểm: 0</div>
+        <div class="over-actions">
+          <input id="leaderboard-name" placeholder="Tên (tối đa 12 ký tự)" maxlength="12" />
+          <button id="save-score">Lưu điểm</button>
+          <button id="play-again">Chơi lại</button>
+          <button id="view-leaderboard">Xem BXH</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="settings-modal" class="hidden">
+      <div class="modal-inner">
+        <h3>Cài đặt trò chơi</h3>
+        <div class="settings-grid">
+          <button id="pause-btn">Tạm dừng</button>
+        </div>
+        <label class="settings-row"><input id="sound-toggle" type="checkbox" checked> Âm thanh</label>
+        <label class="settings-row"><input id="debug-toggle" type="checkbox"> Làm nét hiệu ứng</label>
+        <label class="settings-row">Trọng lực: <input id="cfg-gravity" type="range" min="0" max="1" step="0.01" value="0.25"></label>
+        <label class="settings-row">Lực nhảy: <input id="cfg-jump" type="range" min="-12" max="-1" step="0.1" value="-5"></label>
+        <label class="settings-row"><input id="cfg-default" type="checkbox"> Mặc định (Level 1 khi truy cập)</label>
+        <div class="modal-actions"><button id="settings-close">Đóng</button></div>
+      </div>
+    </div>
+
+    <div id="leaderboard-modal" class="hidden">
+      <div class="modal-inner">
+        <h3>Bảng xếp hạng</h3>
+        <div id="leaderboard-list"></div>
+        <div class="modal-actions">
+          <button id="lb-close">Đóng</button>
+          <button id="lb-clear">Xóa BXH</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="module" src="game/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "flap": { "type": "sine", "freq": 600, "duration": 0.12, "decay": 5 },
+  "score": { "type": "triangle", "freq": 900, "duration": 0.22, "decay": 5 },
+  "hit": { "type": "square", "freq": 120, "duration": 0.45, "decay": 3 }
+}

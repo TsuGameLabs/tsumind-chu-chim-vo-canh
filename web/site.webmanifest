@@ -1,0 +1,35 @@
+{
+  "name": "Chú Chim Vỗ Cánh | tsudev",
+  "short_name": "Chú Chim Vỗ",
+  "description": "Nhấn để chú chim vỗ cánh, bay qua các chướng ngại vật càng xa càng tốt. Rèn tập trung và phản xạ, có ba mức độ khó.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#EEF4FB",
+  "background_color": "#EEF4FB",
+  "icons": [
+    {
+      "src": "android-chrome-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "android-chrome-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "android-chrome-maskable-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "android-chrome-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
