@@ -1,10 +1,10 @@
-<img src="web/shared/logo-mark-128.webp" alt="tsudev" width="48" height="59" />
+<img src="web/shared/logo-mark-128.webp" alt="TsuDEV" width="48" height="59" />
 
 # Chú Chim Vỗ Cánh
 
 Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ.
 
-Một sản phẩm của [tsudev](https://tsudev.com).
+Một sản phẩm của [TsuDEV](https://tsudev.com).
 
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
 - **Thể loại**: Trò chơi hành động
