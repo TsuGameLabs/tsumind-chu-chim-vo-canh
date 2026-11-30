@@ -9,7 +9,7 @@ Một sản phẩm của [TsuDEV](https://tsudev.com).
 - **Hạng sản phẩm**: C - ngoại tuyến (`AUTH_AND_ACCOUNT.md` mục 1): mở ra là chơi, không tài khoản, không máy chủ.
 - **Thể loại**: Trò chơi hành động
 - **Tên miền**: https://chu-chim-vo-canh.tsudev.com (Cloudflare Pages `tsudev-chu-chim-vo-canh`)
-- **Repo**: `TsuGameLabs/tsudev-chu-chim-vo-canh` (private) - danh mục chung ở `TsuGameLabs/tsudev-game-kit`.
+- **Repo**: `TsuGameLabs/tsumind-chu-chim-vo-canh` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
 ## Chạy trong 5 phút
 
