@@ -5,6 +5,9 @@
 ## [Chưa phát hành]
 
 ### Đổi
+- Đổi tên TsuDEV → TsuMIND (TM7, 01/12/2026): khung `tsumind-*` (chân trang, lõi game, biểu tượng TsuMIND), `<head>` sinh bởi `chuan-hoa-tsumind.py` (tiêu đề `| TsuMIND`), README / giấy phép / `package.json` `@tsumind/*`, kiểm tên nghiêm thoát 0 (ngoại lệ ở `allowlist-legacy.txt`). Tên miền giữ `*.tsudev.com` tới khi `tsumind.com` trả 200 (`docs/PLAN.md` Phase TM7b).
+
+### Đổi
 - Bản sắc riêng Núi Cấm (12/11/2026, chủ project chọn): nhân vật chim sáo, chướng ngại là vách đá có rêu / rễ treo,
   nền dãy Thất Sơn có tượng Phật trên đỉnh, mây mù, hàng thốt nốt, ruộng lúa, cuộn thị sai; vẽ thủ tục trên canvas
   (`web/game/canh-nui-cam.js`), bỏ spritesheet cũ. Sáu chặng: Chân núi, Hồ Thủy Liêm, Rừng thốt nốt, Vách đá, Mây mù,
