@@ -1,106 +1,115 @@
 <!doctype html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" data-theme="light">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <!-- tsumind:dau - ECOSYSTEM_IDENTITY.md mục 2.2 (sinh bởi tsumind-game-kit/tools/chuan-hoa-tsumind.py) -->
-    <title>Chú Chim Vỗ Cánh | TsuMIND</title>
-    <meta name="description" content="Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ." />
-    <meta name="theme-color" content="#EEF4FB" />
-    <link rel="canonical" href="https://chu-chim-vo-canh.tsumind.com/" />
-    <meta property="og:site_name" content="TsuMIND" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Chú Chim Vỗ Cánh" />
-    <meta property="og:description" content="Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ." />
-    <meta property="og:image" content="https://chu-chim-vo-canh.tsumind.com/og-image.png" />
-    <meta property="og:url" content="https://chu-chim-vo-canh.tsumind.com/" />
-    <meta property="og:locale" content="vi_VN" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" href="./favicon.ico" sizes="any" />
-    <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png" />
-    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
-    <link rel="manifest" href="./site.webmanifest" />
-    <link rel="stylesheet" href="./shared/tokens.css" />
-    <link rel="stylesheet" href="./shared/tsumind-chan-trang.css" />
-    <script defer src="./shared/tsumind-chan-trang.js"></script>
-    <!-- /tsumind:dau -->
-  <link rel="stylesheet" href="game/styles.css" />
-  <link rel="stylesheet" href="./shared/game-system.css" />
-  <link rel="stylesheet" href="./shared/game-polish.css" />
-  <link rel="stylesheet" href="./shared/ui-system.css" />
-  <script defer src="./shared/game-polish.js"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- TỆP SINH bởi TsuGameLabs/tsumind-game-kit tools/sinh-gioi-thieu.mjs từ danh-muc.json - sửa ở game-kit rồi sinh lại. -->
+  <title>Chú Chim Vỗ Cánh | TsuMIND</title>
+  <meta name="description" content="Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ." />
+  <meta name="theme-color" content="#2E6E8E" />
+  <link rel="canonical" href="https://chu-chim-vo-canh.tsumind.com/" />
+  <meta property="og:site_name" content="TsuMIND" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Chú Chim Vỗ Cánh" />
+  <meta property="og:description" content="Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ." />
+  <meta property="og:image" content="https://chu-chim-vo-canh.tsumind.com/og-image.png" />
+  <meta property="og:url" content="https://chu-chim-vo-canh.tsumind.com/" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="96x96" href="./favicon-96x96.png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+  <link rel="manifest" href="./site.webmanifest" />
+  <link rel="stylesheet" href="./shared/tokens.css" />
+  <link rel="stylesheet" href="./shared/tsumind-chan-trang.css" />
+  <link rel="stylesheet" href="./shared/gioi-thieu.css" />
+  <script defer src="./shared/tsumind-chan-trang.js"></script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Chú Chim Vỗ Cánh","description":"Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ.","applicationCategory":"GameApplication","operatingSystem":"Android 7.0+","inLanguage":"vi","offers":{"@type":"Offer","price":"0","priceCurrency":"VND"},"publisher":{"@type":"Organization","name":"TsuMIND"},"url":"https://chu-chim-vo-canh.tsumind.com/"}</script>
 </head>
 <body data-platform="web">
-  <div id="controls" class="topbar">
-    <div id="hud" class="ui">
-      <div class="hud-row">
-        <div id="column-hud" class="hud-item">Cột: <span id="columnVal" class="hud-value">1</span></div>
-        <div id="score-hud" class="hud-item">Điểm: <span id="scoreVal" class="hud-value">0</span></div>
-        <div id="fruit-hud" class="hud-item" title="Trái thốt nốt: +2 điểm">Thốt nốt: <span id="fruitVal" class="hud-value">0</span></div>
-        <div id="best-hud" class="hud-item">Level: <span id="levelHudVal" class="hud-value">1</span></div>
-      </div>
-    </div>
-    <div id="ui" class="controls">
-      <div id="level-panel" class="game-hud-pill">
-        <span>Level <strong id="level-value" class="game-level-value">1</strong></span>
-        <span id="level-name" class="game-level-name">Chân núi</span>
-        <span id="level-progress-text">0/4</span>
-      </div>
-      <select id="bird-theme-select" class="top-select" aria-label="Chủ đề">
-        <option value="day">Ban ngày</option>
-        <option value="sunset">Hoàng hôn</option>
-        <option value="night">Ban đêm</option>
-      </select>
-      <button id="restart-btn">Khởi động lại</button>
-      <button id="leaderboard-btn">Bảng xếp hạng</button>
-      <button id="settings-btn">Cài đặt</button>
-    </div>
-  </div>
-
-  <div id="game-root">
-    <canvas id="game-canvas" width="320" height="480"></canvas>
-    <div id="game-status-score" class="hidden">Điểm: 0</div>
-    <div id="ready-indicator" class="hidden">Nhấp hoặc Space để bay</div>
-
-    <div id="game-over" class="hidden">
-      <div class="over-inner">
-        <div id="game-over-text">Chim sáo đã va vách đá!</div>
-        <div id="game-over-score" class="over-detail">Điểm: 0</div>
-        <div class="over-actions">
-          <input id="leaderboard-name" placeholder="Tên (tối đa 12 ký tự)" maxlength="12" />
-          <button id="save-score">Lưu điểm</button>
-          <button id="play-again">Chơi lại</button>
-          <button id="view-leaderboard">Xem BXH</button>
+  <main class="gt">
+    <header class="gt-dau">
+      <img class="gt-logo" src="./android-chrome-512x512.png" alt="" width="128" height="128" />
+      <div>
+        <p class="gt-the-loai">Trò chơi hành động · TsuGameLabs</p>
+        <h1>Chú Chim Vỗ Cánh</h1>
+        <p class="gt-mo-ta">Điều khiển chú chim sáo vỗ cánh bay qua các vách đá Núi Cấm (An Giang), nhặt trái thốt nốt để thêm điểm. Sáu chặng từ Chân núi tới Vồ Bồ Hong, rèn tập trung và phản xạ.</p>
+        <div class="gt-tai">
+          <span class="gt-sap">Bản Android sắp ra mắt</span>
+          <p class="gt-ghi-chu">Trò chơi chuyển sang app cài đặt gọn nhẹ, mượt và chơi không cần mạng. Bản chơi trên trình duyệt đã ngừng.</p>
         </div>
       </div>
-    </div>
+    </header>
 
-    <div id="settings-modal" class="hidden">
-      <div class="modal-inner">
-        <h3>Cài đặt trò chơi</h3>
-        <div class="settings-grid">
-          <button id="pause-btn">Tạm dừng</button>
-        </div>
-        <label class="settings-row"><input id="sound-toggle" type="checkbox" checked> Âm thanh</label>
-        <label class="settings-row"><input id="debug-toggle" type="checkbox"> Làm nét hiệu ứng</label>
-        <label class="settings-row">Trọng lực: <input id="cfg-gravity" type="range" min="0" max="1" step="0.01" value="0.25"></label>
-        <label class="settings-row">Lực nhảy: <input id="cfg-jump" type="range" min="-12" max="-1" step="0.1" value="-5"></label>
-        <label class="settings-row"><input id="cfg-default" type="checkbox"> Mặc định (Level 1 khi truy cập)</label>
-        <div class="modal-actions"><button id="settings-close">Đóng</button></div>
-      </div>
-    </div>
+    <section class="gt-anh" aria-label="Ảnh chụp app">
+      <h2>Ảnh chụp app</h2>
+      <ul>
+        <li>
+          <figure>
+            <img src="./anh/1-man-chinh.webp" alt="Màn mở đầu" width="540" height="1170" loading="eager" decoding="async" />
+            <figcaption>Màn mở đầu</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure>
+            <img src="./anh/2-dang-bay.webp" alt="Bay qua vách đá Núi Cấm - ban ngày" width="540" height="1170" loading="eager" decoding="async" />
+            <figcaption>Bay qua vách đá Núi Cấm - ban ngày</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure>
+            <img src="./anh/3-hoang-hon.webp" alt="Cảnh sắc hoàng hôn" width="540" height="1170" loading="lazy" decoding="async" />
+            <figcaption>Cảnh sắc hoàng hôn</figcaption>
+          </figure>
+        </li>
+        <li>
+          <figure>
+            <img src="./anh/4-ban-dem.webp" alt="Cảnh sắc ban đêm" width="540" height="1170" loading="lazy" decoding="async" />
+            <figcaption>Cảnh sắc ban đêm</figcaption>
+          </figure>
+        </li>
+      </ul>
+    </section>
 
-    <div id="leaderboard-modal" class="hidden">
-      <div class="modal-inner">
-        <h3>Bảng xếp hạng</h3>
-        <div id="leaderboard-list"></div>
-        <div class="modal-actions">
-          <button id="lb-close">Đóng</button>
-          <button id="lb-clear">Xóa BXH</button>
-        </div>
-      </div>
+    <section class="gt-tinh-nang">
+      <h2>Có gì trong app</h2>
+      <ul>
+        <li>
+          <h3>Sáu chặng Núi Cấm</h3>
+          <p>Chân núi, Hồ Thủy Liêm, Rừng thốt nốt, Vách đá, Mây mù, Vồ Bồ Hong - càng xa càng nhanh.</p>
+        </li>
+        <li>
+          <h3>Cảnh vẽ thủ tục</h3>
+          <p>Dãy Thất Sơn, tượng Phật trên đỉnh, hàng thốt nốt, ruộng lúa - nhiều lớp cuộn thị sai.</p>
+        </li>
+        <li>
+          <h3>Mượt ở mọi màn hình</h3>
+          <p>Vật lý bước cố định: 60, 90 hay 120 Hz đều cùng một cảm giác bay.</p>
+        </li>
+        <li>
+          <h3>Ba cảnh sắc</h3>
+          <p>Ban ngày, hoàng hôn, ban đêm - hoặc tự đổi theo giờ trong ngày.</p>
+        </li>
+      </ul>
+    </section>
+
+    <div class="gt-thong-tin">
+      <section>
+        <h2>Thông tin</h2>
+        <dl>
+          <dt>Nền tảng</dt><dd>Android 7.0+</dd>
+          <dt>Dung lượng tải</dt><dd>khoảng 8 MB</dd>
+          <dt>Giá</dt><dd>Miễn phí, không quảng cáo</dd>
+          <dt>Mạng</dt><dd>Không cần - chơi hoàn toàn ngoại tuyến</dd>
+          <dt>Ngôn ngữ</dt><dd>Tiếng Việt</dd>
+        </dl>
+      </section>
+      <section>
+        <h2>Quyền riêng tư</h2>
+        <p>App không xin quyền truy cập mạng, không có tài khoản, không quảng cáo và không thu thập dữ liệu cá nhân.</p>
+        <p>Điểm, kỷ lục và cài đặt chỉ lưu trên máy của bạn; gỡ app là xoá hết.</p>
+      </section>
     </div>
-  </div>
-  <script type="module" src="game/main.js"></script>
+  </main>
 </body>
 </html>
