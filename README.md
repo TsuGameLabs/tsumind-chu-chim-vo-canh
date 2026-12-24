@@ -11,7 +11,27 @@ Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò ch�
 - **Tên miền**: https://chu-chim-vo-canh.tsumind.com (Cloudflare Pages `tsudev-chu-chim-vo-canh`; `chu-chim-vo-canh.tsudev.com` vẫn chạy song song tới TM11) <!-- TMNC-EXCEPTION: tên miền cũ song song + tên Pages project đang chạy (D-07) -->
 - **Repo**: `TsuGameLabs/tsumind-chu-chim-vo-canh` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
-## Chạy trong 5 phút
+## App Android (ADR-0002 game-kit: app cài đặt, Android trước)
+
+Từ 25/12/2026 trò chơi phát hành bằng **app Android** (`app/`, Flutter 3.50.3, `com.tsumind.chuchimvocanh`); bản chơi trên trình
+duyệt sẽ thay bằng trang giới thiệu (Phase G2 game-kit). App không có quyền mạng, không quảng cáo, không thu thập dữ liệu.
+
+```bash
+cd app
+flutter pub get
+flutter analyze --fatal-infos && flutter test          # lõi vật lý + giao diện
+flutter run --profile                                  # đo khung hình trên máy thật (DevTools)
+flutter build apk --release --split-per-abi --target-platform android-arm,android-arm64
+```
+
+| Phần | Nơi |
+| --- | --- |
+| Thế giới Dart thuần (không Flutter) | `app/lib/loi/the_gioi.dart` - 6 chặng giữ số liệu bản web, vật lý bước cố định 1/120 giây, va chạm tha lỗi 4 px |
+| Giao diện | `app/lib/giao_dien/` - `canh.dart` vẽ cảnh Núi Cấm (chuyển từ `web/game/canh-nui-cam.js`), màn bay `Ticker` + `CustomPainter`, cảnh sắc, kỷ lục |
+| Khung chung (chép từ game-kit, KHÔNG sửa) | `app/goi/tsumind_game_kit/` |
+| CI | `.github/workflows/android.yml` - phân tích, test, APK tách ABI + AAB, kiểm quyền, tải ≤ 10 MiB |
+
+## Bản web cũ (chờ thay bằng trang giới thiệu)
 
 Yêu cầu: Node >= 22, `gitleaks` (hook pre-commit bắt buộc), bash.
 

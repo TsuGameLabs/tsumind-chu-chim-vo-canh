@@ -4,6 +4,13 @@
 
 ## [Chưa phát hành]
 
+### Thêm
+- App Android `app/` (Flutter 3.50.3, `com.tsumind.chuchimvocanh`, ADR-0002 game-kit Phase G4): giữ 6 chặng và mọi số liệu bản web
+  (trọng lực, lực vỗ, tốc độ, nhịp sinh vách, khe, trái thốt nốt +2), thế giới rộng theo tỉ lệ màn (cao 480 cố định), vật lý bước cố
+  định 1/120 giây đồng bộ vsync (60/90/120 Hz cùng kết quả), cảnh Núi Cấm vẽ bằng `CustomPainter` với 3 cảnh sắc + chế độ theo giờ,
+  toàn màn hình, sao theo chặng, kỷ lục, tạm dừng/tự dừng khi rời app (vòng lặp dừng hẳn, không tốn pin), không quyền mạng.
+  13 test (10 lõi + 3 giao diện). CI `android.yml`.
+
 ### Đổi
 - Đổi tên TsuDEV → TsuMIND (TM7, 01/12/2026): khung `tsumind-*` (chân trang, lõi game, biểu tượng TsuMIND), `<head>` sinh bởi `chuan-hoa-tsumind.py` (tiêu đề `| TsuMIND`), README / giấy phép / `package.json` `@tsumind/*`, kiểm tên nghiêm thoát 0 (ngoại lệ ở `allowlist-legacy.txt`). Tên miền giữ `*.tsudev.com` tới khi `tsumind.com` trả 200 (`docs/PLAN.md` Phase TM7b).
 
