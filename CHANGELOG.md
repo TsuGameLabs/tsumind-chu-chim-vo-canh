@@ -11,6 +11,12 @@
   toàn màn hình, sao theo chặng, kỷ lục, tạm dừng/tự dừng khi rời app (vòng lặp dừng hẳn, không tốn pin), không quyền mạng.
   13 test (10 lõi + 3 giao diện). CI `android.yml`.
 
+### Sửa
+- App: màn điện thoại dọc chỉ thấy ~221/320 điểm ảnh bề ngang thế giới (co theo chiều cao) - tầm nhìn phía trước chim ngắn gần
+  một nửa so với bản web. Nay co theo chiều chật hơn, phần dư kéo dài bầu trời (65%) và ruộng lúa (35%). (mã ở commit 6dd0c9a)
+- App: lỗ hổng có từ bản web - trần chim là y = -50 nhưng vách trên chỉ va từ y = 0, chim bay vòng qua phía trên vách được.
+  Nay vách trên va và vẽ tới mép trên màn; có test. (mã ở commit 6dd0c9a)
+
 ### Đổi
 - Đổi tên TsuDEV → TsuMIND (TM7, 01/12/2026): khung `tsumind-*` (chân trang, lõi game, biểu tượng TsuMIND), `<head>` sinh bởi `chuan-hoa-tsumind.py` (tiêu đề `| TsuMIND`), README / giấy phép / `package.json` `@tsumind/*`, kiểm tên nghiêm thoát 0 (ngoại lệ ở `allowlist-legacy.txt`). Tên miền giữ `*.tsudev.com` tới khi `tsumind.com` trả 200 (`docs/PLAN.md` Phase TM7b).
 
