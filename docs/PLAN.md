@@ -19,7 +19,7 @@
 Nguồn: TsuGameLabs/tsumind-game-kit `docs/adr/0002-tro-choi-la-app-android-truoc-bo-choi-tren-trinh-duyet.md`. Thứ tự toàn mảng: G1 Lật Mảnh Ghép → G2 trang giới thiệu 6 game → G3 Nối Hình → G4 Chú Chim → G5 Xin Chào Núi Cấm → G6 Luyện Gõ Phím.
 
 - [ ] Thư mục `app/`: Flutter 3.50.3, `applicationId` `com.tsumind.chuchimvocanh`, lõi luật chơi Dart thuần ở `app/lib/loi/` (không import
-      Flutter) + test đơn vị phủ mọi luật; giao diện: Flame (vòng lặp thời gian thực, va chạm); khung chung qua gói `tsumind_game_kit` chép một chiều vào `app/goi/` (`tools/dong-bo-goi-flutter.mjs` của game-kit; repo riêng tư nên CI không kéo git dependency được).
+      Flutter) + test đơn vị phủ mọi luật; giao diện: `Ticker` đồng bộ vsync + vật lý bước cố định 1/120 giây trong lõi + một `CustomPainter` (ADR-0002 mục 3: Flame chỉ khi cần nhiều thực thể); khung chung qua gói `tsumind_game_kit` chép một chiều vào `app/goi/` (`tools/dong-bo-goi-flutter.mjs` của game-kit; repo riêng tư nên CI không kéo git dependency được).
 - [ ] Giữ sáu chặng Chân núi tới Vồ Bồ Hong, trái thốt nốt, vật lý bước cố định 60 Hz tách khỏi tần số màn hình.
 - [ ] Đủ màn: mở đầu, chọn cấp/chặng, hướng dẫn lần đầu, tạm dừng/tiếp tục (tự dừng khi rời app), kết quả + sao, kỷ lục, cài đặt âm thanh/rung,
       giới thiệu + quyền riêng tư; toàn bộ tiếng Việt.
