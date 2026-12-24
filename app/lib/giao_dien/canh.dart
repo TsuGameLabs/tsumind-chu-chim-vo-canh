@@ -140,14 +140,25 @@ class VeTheGioi extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final k = size.height / TheGioi.cao;
+    // Co theo chiều chật hơn để luôn thấy đủ bề ngang thế giới (tầm nhìn phía trước chim như bản web); phần dư trên/dưới
+    // kéo dài bầu trời và ruộng lúa.
+    final k = min(size.height / TheGioi.cao, size.width / tg.rong);
+    final du = size.height - TheGioi.cao * k;
+    final dy = du * 0.65; // phần dư nghiêng về bầu trời cho khung hình cân
+    if (du > 0) {
+      canvas
+        ..drawRect(Rect.fromLTWH(0, 0, size.width, dy + 1), _but..color = m.troiTren)
+        ..drawRect(Rect.fromLTWH(0, size.height - (du - dy) - 1, size.width, du - dy + 1), _but..color = m.lua);
+    }
     canvas
       ..save()
+      ..translate(0, dy)
       ..scale(k);
     final rong = size.width / k;
     _veNen(canvas, rong);
     for (final v in tg.vach) {
-      _veVachDa(canvas, v.x, 0, VachDa.rong, v.caoTren, true, v.hat);
+      final tren = dy / k; // vách trên kéo tới mép màn
+      _veVachDa(canvas, v.x, -tren, VachDa.rong, v.caoTren + tren, true, v.hat);
       final hDuoi = max(40.0, TheGioi.cao - v.dinhDuoi - TheGioi.matDat);
       _veVachDa(canvas, v.x, v.dinhDuoi, VachDa.rong, hDuoi, false, v.hat ^ 0x5bd1e995);
       final t = v.trai;

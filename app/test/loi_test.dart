@@ -108,4 +108,14 @@ void main() {
     expect(TheGioi(rong: 200).rong, 320);
     expect(TheGioi(rong: 1000).rong, 1000);
   });
+
+  test('không bay vòng qua phía trên vách trên', () {
+    final tg = TheGioi(hatGiong: 1)..vo();
+    tg.vach.add(VachDa(x: tg.chimX - 10, caoTren: 100, khe: 120, hat: 1, soThuTu: 1));
+    tg
+      ..chimY = -40
+      ..vanToc = 0;
+    final sk = tg.tien(1 / 60);
+    expect(sk.any((s) => s.loai == LoaiSuKien.va), isTrue);
+  });
 }

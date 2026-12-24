@@ -228,7 +228,9 @@ class TheGioi {
   bool _va() {
     if (chimY + banKinhChim >= cao - matDat) return true;
     for (final v in vach) {
-      if (vaTronChuNhat(chimX, chimY, banKinhChim, v.x, 0, VachDa.rong, v.caoTren)) return true;
+      // Vách trên kéo dài lên quá mép trên (trần -50): chim không bay vòng qua phía trên vách được (lỗ hổng của bản web,
+      // ở đó bị khung vẽ che khuất).
+      if (vaTronChuNhat(chimX, chimY, banKinhChim, v.x, -200, VachDa.rong, v.caoTren + 200)) return true;
       final hDuoi = max(40.0, cao - v.dinhDuoi - matDat);
       if (vaTronChuNhat(chimX, chimY, banKinhChim, v.x, v.dinhDuoi, VachDa.rong, hDuoi)) return true;
     }
