@@ -10,7 +10,7 @@ const thongTinGame = ThongTinGame(
   phienBan: '1.0.0',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF2E6E8E),
-  trangWeb: 'chu-chim-vo-canh.tsumind.com',
+  trangWeb: 'game.tsumind.com/chu-chim-vo-canh/',
   cachChoi: [
     ('Chạm để vỗ cánh', 'Chạm bất kỳ đâu trên màn hình, chim sáo vỗ cánh bay lên. Thả tay thì chim rơi dần - giữ nhịp đều để bay qua khe vách đá.', Icons.touch_app_rounded),
     ('Vách đá và trái thốt nốt', 'Mỗi vách đá vượt qua được 1 điểm. Trái thốt nốt giữa hai vách được thêm 2 điểm. Chạm vách hoặc mặt ruộng là kết thúc.', Icons.landscape_rounded),
