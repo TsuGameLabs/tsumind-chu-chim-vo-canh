@@ -10,7 +10,7 @@ Một sản phẩm của [TsuMIND](https://tsudev.com) (thương hiệu trò ch�
 - **Thể loại**: Trò chơi hành động
 - **Trang giới thiệu**: https://game.tsumind.com/chu-chim-vo-canh/ (dựng từ `TsuGameLabs/tsumind-game-kit`, ADR-0003). Tên miền cũ
   `chu-chim-vo-canh.tsumind.com` / `chu-chim-vo-canh.tsudev.com` chuyển hướng 301 về đó (26/12/2026). <!-- TMNC-EXCEPTION: tên miền cũ đang chuyển hướng (D-07) -->
-- **Tải app**: sắp ra mắt - APK ký sẽ ở repo công khai `TsuGameLabs/tsumind-chu-chim-vo-canh-releases` (kèm `SHA256SUMS.txt`)
+- **Tải app**: https://github.com/TsuGameLabs/tsumind-chu-chim-vo-canh-releases/releases/latest (APK ký, kèm `SHA256SUMS.txt`)
 - **Repo**: `TsuGameLabs/tsumind-chu-chim-vo-canh` (private) - danh mục chung ở `TsuGameLabs/tsumind-game-kit`.
 
 ## App Android (ADR-0002 game-kit: app cài đặt, Android trước)
@@ -58,7 +58,8 @@ tools/, .githooks/   công cụ + hook (đồng bộ từ tsumind-game-kit)
 ## Phát hành
 
 CI (`.github/workflows/android.yml`) dựng APK tách ABI trên mỗi lượt `main`; chủ dự án ký ngoại tuyến và đăng lên
-`TsuGameLabs/tsumind-chu-chim-vo-canh-releases` bằng `tools/ky-phat-hanh-apk.sh` của game-kit (`docs/PHAT_HANH.md` ở đó).
+`TsuGameLabs/tsumind-chu-chim-vo-canh-releases` bằng `tools/ky-phat-hanh-apk.sh` của game-kit (`docs/PHAT_HANH.md` ở đó). Dấu vân tay
+chứng chỉ ký (SHA-256): `ED:39:25:84:90:1F:FA:17:0B:87:91:97:25:A9:93:D8:BC:A6:D8:2E:4F:24:CD:64:61:05:D3:65:ED:4D:BC:A9`.
 Phiên bản và CHANGELOG theo `.standards/docs/VERSIONING.md`.
 
 Bảo mật: `SECURITY.md`. Ghi công: `NOTICE.md`. Giấy phép: `LICENSE`.
