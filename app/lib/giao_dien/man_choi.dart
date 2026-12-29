@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -32,6 +33,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   late BangMau _mau;
   String? _bangChang;
   int _maBang = 0;
+  final Map<TraiThotNot, double> _lucNhat = {};
+
+  /// Pha vỗ cánh (radian), giây từ lúc va, độ hiện mặt hồ và sương.
+  double _pha = 0, _tRoi = 0, _nuoc = 0, _suong = 0;
 
   @override
   void initState() {
@@ -57,6 +62,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     _tg = TheGioi(rong: _rongTheGioi, hatGiong: widget.hatGiong);
     _tamDung = false;
     _bangChang = null;
+    _lucNhat.clear();
+    _pha = _tRoi = _nuoc = _suong = 0;
     _chay();
   }
 
@@ -75,7 +82,18 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (tg == null) return;
     final dt = _lanTruoc == Duration.zero ? 0.0 : (bayGio - _lanTruoc).inMicroseconds / 1e6;
     _lanTruoc = bayGio;
+    if (tg.trangThai == TrangThai.roi) {
+      // Vừa va: chim rơi xoay một nhịp trước khi hiện kết quả.
+      _tRoi += dt;
+      _lanVe.value++;
+      return;
+    }
     if (_tamDung || _dangMoHop) return;
+    // Vỗ nhanh lúc bay lên, lượn chậm lúc rơi.
+    _pha += dt * (tg.dangBay ? (tg.vanToc < 0.5 ? 30 : 7) : 9);
+    double toi(double a, double b) => a + (b - a) * min(1, dt * 1.6);
+    _nuoc = toi(_nuoc, tg.chang == 1 ? 1 : 0);
+    _suong = toi(_suong, const [0.0, 0.0, 0.0, 0.25, 1.0, 0.4][tg.chang]);
     final cotTruoc = tg.cot, traiTruoc = tg.trai;
     final sk = tg.tien(dt);
     _lanVe.value++;
@@ -85,6 +103,9 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       switch (s.loai) {
         case LoaiSuKien.nhatTrai:
           dv.phanHoi.dung();
+          for (final v in tg.vach) {
+            if (v.trai case final t? when t.nhat) _lucNhat.putIfAbsent(t, () => tg.thoiGian);
+          }
         case LoaiSuKien.doiChang:
           _bangChang = 'Chặng ${s.chang! + 1} · ${dsChang[s.chang!].ten}';
           _maBang++;
@@ -110,8 +131,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final tg = _tg!;
     final dv = DichVuGame.cua(context);
     _dangMoHop = true;
-    _dung();
     await Future<void>.delayed(dv.caiDat.thoiLuong(const Duration(milliseconds: 650), heThongGiam: MediaQuery.of(context).disableAnimations));
+    _dung();
     if (!mounted) return;
     final kq = KetQuaLuot(diem: tg.diem, sao: saoTheoCot(tg.cot), giay: tg.thoiGian.round(), luot: tg.cot, ngay: DateTime.now());
     final moi = await dv.kyLuc.ghi(0, kq);
@@ -197,14 +218,18 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                           painter: VeTheGioi(
                             tg: _tg!,
                             m: _mau,
-                            khungCanh: _tg!.trangThai == TrangThai.bay ? (_tg!.thoiGian / 0.12).floor() : (_tg!.thoiGian / 0.2).floor(),
+                            canh: cos(_pha),
+                            nuoc: _nuoc,
+                            suong: _suong,
+                            lucNhat: _lucNhat,
+                            tRoi: _tRoi,
                             lanVe: lan,
                           ),
                         ),
                       ),
                     ),
                   ),
-                  SafeArea(child: _hud(_tg!)),
+                  SafeArea(child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.4, child: Builder(builder: (_) => _hud(_tg!)))),
                 ],
               ),
             );
@@ -217,36 +242,24 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   Widget _hud(TheGioi tg) {
     final tt = Theme.of(context).textTheme;
     const bong = [Shadow(color: Color(0x99000000), blurRadius: 6, offset: Offset(0, 2))];
-    final c = tg.c;
-    final tiepTheo = tg.chang + 1 < dsChang.length ? dsChang[tg.chang + 1].tuCot : null;
-    final tienDo = tiepTheo == null ? 1.0 : (tg.cot - c.tuCot) / (tiepTheo - c.tuCot);
     return Stack(
       children: [
         Positioned(
           left: 12,
           top: 8,
           child: _The(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text('Chặng ${tg.chang + 1} · ${c.ten}', style: tt.labelMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                SizedBox(
-                  width: 120,
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
-                    child: LinearProgressIndicator(
-                      value: tienDo.clamp(0, 1),
-                      minHeight: 5,
-                      color: const Color(0xFFF6C234),
-                      backgroundColor: Colors.white24,
-                      semanticsLabel: 'Tiến độ chặng',
-                      semanticsValue: '${(tienDo.clamp(0, 1) * 100).round()}',
-                    ),
-                  ),
-                ),
-              ],
+            child: Semantics(
+              label: 'Chặng ${tg.chang + 1} trên ${dsChang.length}, ${tg.c.ten}',
+              excludeSemantics: true,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(tg.c.ten, style: tt.labelLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
+                  const SizedBox(height: 4),
+                  SizedBox(width: 124, height: 14, child: CustomPaint(painter: VeDuongLenNui(tg.cot))),
+                ],
+              ),
             ),
           ),
         ),
@@ -268,12 +281,26 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Text(
-                    '${tg.diem}',
-                    style: tt.displayMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w900, shadows: bong, fontFeatures: const [FontFeature.tabularFigures()]),
-                  ),
+                  // Chữ trắng viền đen: đọc được trên mọi cảnh trời.
+                  Stack(children: [
+                    for (final vien in const [true, false])
+                      Text(
+                        '${tg.diem}',
+                        style: TextStyle(
+                          fontSize: 60,
+                          height: 1.1,
+                          fontWeight: FontWeight.w900,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                          foreground: Paint()
+                            ..color = vien ? const Color(0xFF1D2430) : Colors.white
+                            ..style = vien ? PaintingStyle.stroke : PaintingStyle.fill
+                            ..strokeWidth = 8
+                            ..strokeJoin = StrokeJoin.round,
+                        ),
+                      ),
+                  ]),
                   if (tg.trai > 0)
-                    Text('${tg.cot} vách · ${tg.trai} trái thốt nốt', style: tt.labelLarge?.copyWith(color: Colors.white, shadows: bong)),
+                    _The(child: Text('${tg.cot} vách · ${tg.trai} trái thốt nốt', style: tt.labelLarge?.copyWith(color: Colors.white))),
                 ],
               ),
             ),
@@ -290,7 +317,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                     const Icon(Icons.touch_app_rounded, color: Colors.white, size: 36),
                     const SizedBox(height: 6),
                     Text('Chạm để bay', style: tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                    Text('Mỗi chạm là một nhịp vỗ cánh', style: tt.bodySmall?.copyWith(color: Colors.white70)),
+                    Text('Mỗi chạm là một nhịp vỗ cánh', style: tt.bodyMedium?.copyWith(color: Colors.white)),
                   ],
                 ),
               ),
@@ -319,13 +346,38 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   }
 }
 
+/// Đường lên núi sáu chặng: chấm vàng là chặng đã tới, đoạn vàng là phần đã bay.
+class VeDuongLenNui extends CustomPainter {
+  VeDuongLenNui(this.cot);
+  final int cot;
+
+  @override
+  void paint(Canvas canvas, Size s) {
+    const vang = Color(0xFFF6C234), mo = Color(0x80FFFFFF);
+    final n = dsChang.length, chang = changTheoCot(cot), buoc = (s.width - 12) / (n - 1), y = s.height / 2;
+    final ke = chang + 1 < n ? (cot - dsChang[chang].tuCot) / (dsChang[chang + 1].tuCot - dsChang[chang].tuCot) : 0.0;
+    final but = Paint()
+      ..strokeWidth = 4
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(Offset(6, y), Offset(s.width - 6, y), but..color = mo)
+      ..drawLine(Offset(6, y), Offset(6 + buoc * (chang + ke), y), but..color = vang);
+    for (var i = 0; i < n; i++) {
+      canvas.drawCircle(Offset(6 + i * buoc, y), i == chang ? 7 : 5, Paint()..color = i <= chang ? vang : const Color(0xFFC9CED6));
+    }
+  }
+
+  @override
+  bool shouldRepaint(VeDuongLenNui old) => old.cot != cot;
+}
+
 class _The extends StatelessWidget {
   const _The({required this.child});
   final Widget child;
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
-        decoration: BoxDecoration(color: const Color(0x66000000), borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: const Color(0xB31D2430), borderRadius: BorderRadius.circular(14)),
         child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8), child: child),
       );
 }
