@@ -31,13 +31,15 @@ class BangMau {
     required this.lua,
     required this.luaToi,
     required this.bo,
+    required this.hoa,
+    required this.nuoc,
     this.sao = false,
     this.vienChim,
   });
 
   final String id;
   final String ten;
-  final Color troiTren, troiDuoi, mat, matQuang, nuiXa, tuong, doi, doiToi, may, thotNot, da, daSang, daToi, reu, lua, luaToi, bo;
+  final Color troiTren, troiDuoi, mat, matQuang, nuiXa, tuong, doi, doiToi, may, thotNot, da, daSang, daToi, reu, lua, luaToi, bo, hoa, nuoc;
   final bool sao;
   final Color? vienChim;
 }
@@ -48,21 +50,21 @@ const dsBangMau = <BangMau>[
     troiTren: Color(0xFF7CC6EF), troiDuoi: Color(0xFFDFF3FB), mat: Color(0xFFFFF3B0), matQuang: Color(0x59FFF0AA),
     nuiXa: Color(0xFFA9C3D3), tuong: Color(0xFFF4F1E6), doi: Color(0xFF5C8F6A), doiToi: Color(0xFF41704F), may: Color(0xCCFFFFFF),
     thotNot: Color(0xFF3D5A3A), da: Color(0xFF9A9B8E), daSang: Color(0xFFC3C4B6), daToi: Color(0xFF64665C), reu: Color(0xFF5C9A3A),
-    lua: Color(0xFF9CC04A), luaToi: Color(0xFF7AA036), bo: Color(0xFF6F8F2C),
+    lua: Color(0xFF9CC04A), luaToi: Color(0xFF7AA036), bo: Color(0xFF6F8F2C), hoa: Color(0xFFFFFFFF), nuoc: Color(0xFF4FA6C9),
   ),
   BangMau(
     id: 'hoang-hon', ten: 'Hoàng hôn', //
     troiTren: Color(0xFFF08A5D), troiDuoi: Color(0xFFFFD59A), mat: Color(0xFFFFE08A), matQuang: Color(0x73FFBE6E),
     nuiXa: Color(0xFFB98D8F), tuong: Color(0xFFFFE7C4), doi: Color(0xFF7A6A4C), doiToi: Color(0xFF5D5038), may: Color(0xBFFFE4C8),
     thotNot: Color(0xFF4A3A2C), da: Color(0xFFA08C78), daSang: Color(0xFFC9B29A), daToi: Color(0xFF6B5A4A), reu: Color(0xFF7D8A3A),
-    lua: Color(0xFFC9B04A), luaToi: Color(0xFFA88F36), bo: Color(0xFF8A7A2C),
+    lua: Color(0xFFC9B04A), luaToi: Color(0xFFA88F36), bo: Color(0xFF8A7A2C), hoa: Color(0xFFFFE9F0), nuoc: Color(0xFFB97A6A),
   ),
   BangMau(
     id: 'dem', ten: 'Ban đêm', //
     troiTren: Color(0xFF0D1630), troiDuoi: Color(0xFF27406A), mat: Color(0xFFEEF3FF), matQuang: Color(0x2EC8DCFF),
     nuiXa: Color(0xFF33476B), tuong: Color(0xFFC9D4EA), doi: Color(0xFF22384A), doiToi: Color(0xFF182A38), may: Color(0x59BECDEB),
     thotNot: Color(0xFF121E2A), da: Color(0xFF5A6274), daSang: Color(0xFF7D869A), daToi: Color(0xFF3A4050), reu: Color(0xFF3A6A4A),
-    lua: Color(0xFF3D5A3A), luaToi: Color(0xFF2E4A2E), bo: Color(0xFF25402A), sao: true, vienChim: Color(0xB3EBF2FF),
+    lua: Color(0xFF3D5A3A), luaToi: Color(0xFF2E4A2E), bo: Color(0xFF25402A), hoa: Color(0xFFB9C6E6), nuoc: Color(0xFF1F3A63), sao: true, vienChim: Color(0xB3EBF2FF),
   ),
 ];
 
@@ -125,13 +127,38 @@ double _lap(double x) => (x % _rongO + _rongO) % _rongO;
 
 /// Vẽ toàn bộ khung hình của thế giới. Toạ độ thế giới (rộng x 480) được co giãn vừa khung bằng `canvas.scale` bên ngoài.
 class VeTheGioi extends CustomPainter {
-  VeTheGioi({required this.tg, required this.m, required this.khungCanh, required this.lanVe});
+  VeTheGioi({
+    required this.tg,
+    required this.m,
+    required this.lanVe,
+    this.canh = 0.5,
+    this.nuoc = 0,
+    this.suong = 0,
+    this.chim,
+    this.coChim = 1,
+    this.gocThem = 0,
+    this.lucNhat = const {},
+    this.tRoi = 0,
+  });
 
   final TheGioi tg;
   final BangMau m;
 
-  /// Khung vỗ cánh 0..2.
-  final int khungCanh;
+  /// Vị trí cánh: 1 giơ cao nhất, -1 đập xuống thấp nhất.
+  final double canh;
+
+  /// Độ hiện của mặt hồ (chặng Hồ Thủy Liêm) và sương (chặng Mây mù), 0..1.
+  final double nuoc, suong;
+
+  /// Vị trí chim (toạ độ thế giới) khi không theo [tg] - cho màn chính.
+  final Offset? chim;
+  final double coChim, gocThem;
+
+  /// Lúc nhặt từng trái (giây theo `tg.thoiGian`) - cho vòng sáng lan ra.
+  final Map<TraiThotNot, double> lucNhat;
+
+  /// Giây đã trôi từ lúc va (0 = chưa va): chim rơi xoay, lông bay ra.
+  final double tRoi;
 
   /// Tăng mỗi khung hình để báo vẽ lại (thế giới đổi tại chỗ).
   final int lanVe;
@@ -156,16 +183,42 @@ class VeTheGioi extends CustomPainter {
       ..scale(k);
     final rong = size.width / k;
     _veNen(canvas, rong);
+    if (suong > 0) _veSuong(canvas, rong);
     for (final v in tg.vach) {
       final tren = dy / k; // vách trên kéo tới mép màn
-      _veVachDa(canvas, v.x, -tren, VachDa.rong, v.caoTren + tren, true, v.hat);
       final hDuoi = max(40.0, TheGioi.cao - v.dinhDuoi - TheGioi.matDat);
-      _veVachDa(canvas, v.x, v.dinhDuoi, VachDa.rong, hDuoi, false, v.hat ^ 0x5bd1e995);
+      canvas
+        ..save()
+        ..translate(v.x, 0)
+        ..drawPicture(_anhVach(v, tren, hDuoi))
+        ..restore();
       final t = v.trai;
-      if (t != null && !t.nhat) _veTrai(canvas, v.x + t.dx, t.y);
+      if (t != null) {
+        final luc = lucNhat[t];
+        if (!t.nhat) {
+          _veTrai(canvas, v.x + t.dx, t.y);
+        } else if (luc != null && tg.thoiGian - luc < 0.5) {
+          final u = (tg.thoiGian - luc) / 0.5;
+          canvas.drawCircle(
+            Offset(v.x + t.dx, t.y),
+            10 + 22 * u,
+            Paint()
+              ..color = const Color(0xFFFFE27A).withValues(alpha: 1 - u)
+              ..style = PaintingStyle.stroke
+              ..strokeWidth = 5 * (1 - u) + 0.5,
+          );
+        }
+      }
     }
-    _veMatDat(canvas, rong);
-    _veChim(canvas, tg.chimX, tg.chimY, tg.trangThai == TrangThai.cho ? 0 : tg.gocChim);
+    _veMatDat(canvas, rong, (du - dy) / k + 1);
+    final o = chim ?? Offset(tg.chimX, tg.chimY);
+    if (tRoi > 0) {
+      final roi = min(TheGioi.cao - TheGioi.matDat - 8, o.dy - 90 * tRoi + 620 * tRoi * tRoi);
+      _veLong(canvas, o, tRoi);
+      _veChim(canvas, Offset(o.dx, max(o.dy - 10, roi)), tg.gocChim + tRoi * 5);
+    } else {
+      _veChim(canvas, o, (tg.trangThai == TrangThai.cho ? 0 : tg.gocChim) + gocThem);
+    }
     canvas.restore();
   }
 
@@ -265,53 +318,128 @@ class VeTheGioi extends CustomPainter {
     c.drawCircle(Offset(x + 1, ty), 3, _but..color = m.thotNot);
   }
 
-  // Vách đá: mép lởm chởm nằm TRONG khung va chạm (thụt tối đa 4 px - đúng biên tha lỗi).
-  void _veVachDa(Canvas c, double x, double y, double w, double h, bool laTren, int hat) {
-    if (h <= 0) return;
+  // Vách đã ghi sẵn thành ảnh véc-tơ: mỗi khung hình chỉ dời và phát lại, không dựng lại đường nét.
+  static final _anh = Expando<(BangMau, double, ui.Picture)>();
+
+  ui.Picture _anhVach(VachDa v, double tren, double hDuoi) {
+    if (_anh[v] case (final b, final t, final a) when b == m && t == tren) return a;
+    final ghi = ui.PictureRecorder();
+    final c = Canvas(ghi);
+    if (v.caoTren + tren > 0) _veVach(c, v.caoTren, v.caoTren + tren, true, v.hat);
+    _veVach(c, v.dinhDuoi, hDuoi, false, v.hat ^ 0x5bd1e995);
+    final a = ghi.endRecording();
+    _anh[v] = (m, tren, a);
+    return a;
+  }
+
+  /// Một khối đá, vẽ từ miệng khe (y = [mieng]) đi xa khe một đoạn [h]. Khối luôn phủ kín khung va chạm (sai tối đa 4 px,
+  /// đúng biên tha lỗi) và chỉ phình RA NGOÀI khung: chim không bao giờ va vào chỗ trông như trống.
+  void _veVach(Canvas c, double mieng, double h, bool laTren, int hat) {
     final r = taoNgauNhien(hat);
-    const buoc = 12.0;
-    final trai = <double>[], phai = <double>[];
-    for (var yy = 0.0; yy <= h; yy += buoc) {
-      trai.add(r() * 4);
-      phai.add(r() * 4);
+    const w = VachDa.rong;
+    c.save();
+    c.translate(0, mieng);
+    if (laTren) c.scale(1, -1); // từ đây +y luôn là hướng xa khe
+    // Mép trái/phải phình dần theo bậc đá.
+    final p = Path()..moveTo(9, 0);
+    final trai = <Offset>[], phai = <Offset>[];
+    var y = 10.0;
+    while (y < h) {
+      final phinh = 3 + 13 * min(1.0, y / 150);
+      trai.add(Offset(1.5 - r() * phinh, y));
+      phai.add(Offset(w - 1.5 + r() * phinh, y));
+      y += 20 + r() * 26;
     }
-    final p = Path();
-    for (var i = 0; i < trai.length; i++) {
-      final yy = y + min(h, i * buoc);
-      i == 0 ? p.moveTo(x + trai[i], yy) : p.lineTo(x + trai[i], yy);
+    trai.add(Offset(-8, h));
+    phai.add(Offset(w + 8, h));
+    p.lineTo(w - 9, 0);
+    p
+      ..lineTo(w - 2, 3)
+      ..lineTo(phai.first.dx, phai.first.dy);
+    phai.skip(1).forEach((o) => p.lineTo(o.dx, o.dy));
+    for (final o in trai.reversed) {
+      p.lineTo(o.dx, o.dy);
     }
-    for (var i = phai.length - 1; i >= 0; i--) {
-      p.lineTo(x + w - phai[i], y + min(h, i * buoc));
+    p
+      ..lineTo(2, 3)
+      ..close();
+    c
+      ..drawPath(p, _but..color = m.da)
+      ..save()
+      ..clipPath(p);
+    // Mặt đá: sống đá chạy dọc, bên trái hứng sáng, bên phải khuất; mỗi bậc một sắc độ khác nhau.
+    var song = Offset(16 + r() * 18, 0);
+    for (var i = -1; i < trai.length - 1; i++) {
+      final a = i < 0 ? const Offset(-2, 0) : trai[i], b = trai[i + 1];
+      final d = i < 0 ? const Offset(w + 2, 0) : phai[i], e = phai[i + 1];
+      final ke = Offset(12 + r() * 28, b.dy + (r() - 0.5) * 12);
+      void mat(List<Offset> o, Color mau) => c.drawPath(Path()..addPolygon(o, true), _but..color = mau);
+      mat([a, song, ke, b], Color.lerp(m.daSang, m.da, r() * 0.75)!);
+      mat([song, d, e, ke], Color.lerp(m.da, m.daToi, 0.35 + r() * 0.6)!);
+      // Mảng vỡ nhỏ ở sống đá.
+      mat([song, Offset(song.dx + 6 + r() * 8, song.dy + 9), ke], Color.lerp(m.da, m.daToi, r() * 0.3)!);
+      song = ke;
     }
-    p.close();
-    c.drawPath(p, Paint()..shader = ui.Gradient.linear(Offset(x, 0), Offset(x + w, 0), [m.daSang, m.da, m.daToi], [0, 0.45, 1]));
-    final van = Paint()
-      ..color = m.daToi.withValues(alpha: 0.45)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1;
-    for (var yy = y + 10 + r() * 14; yy < y + h - 6; yy += 16 + r() * 18) {
-      final x0 = x + 6 + r() * 10, x1 = x0 + 10 + r() * 18;
-      c.drawLine(Offset(x0, yy), Offset(x1, yy + (r() - 0.5) * 5), van);
+    c.restore();
+    // Rêu phủ miệng khe.
+    final reu = Path()..moveTo(6, 0.5);
+    reu.lineTo(w - 6, 0.5);
+    reu.quadraticBezierTo(w + 2, 1, w + 1, 8);
+    var x = w;
+    while (x > 0) {
+      final b = min(x, 7 + r() * 5);
+      reu.quadraticBezierTo(x - b / 2, 12 + r() * 9, x - b, 7);
+      x -= b;
     }
-    final mieng = laTren ? y + h : y;
-    c.drawRect(Rect.fromLTWH(x, laTren ? mieng - 6 : mieng, w, 6), _but..color = m.daToi);
+    reu
+      ..quadraticBezierTo(-2, 1, 6, 0.5)
+      ..close();
+    c.drawPath(reu, _but..color = m.reu);
     if (laTren) {
-      final re = Paint()
+      // Dây leo bò dọc hai bên thân đá, xa miệng khe.
+      final day = Paint()
         ..color = m.reu
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5;
-      for (var i = 0; i < 4; i++) {
-        final rx = x + 8 + i * 12 + r() * 4;
+        ..strokeWidth = 2;
+      for (final x0 in [4 + r() * 8, w - 14 + r() * 8]) {
+        final dai = min(h, 40 + r() * 60);
         c.drawPath(Path()
-          ..moveTo(rx, mieng - 6)
-          ..quadraticBezierTo(rx + 3, mieng - 2, rx + 1, mieng - 6 + min(6, 2 + r() * 4)), re);
+          ..moveTo(x0, 6)
+          ..cubicTo(x0 + 8, dai * 0.3, x0 - 8, dai * 0.7, x0, dai), day);
+        for (var yy = 14.0; yy < dai; yy += 11) {
+          c.drawOval(Rect.fromCenter(center: Offset(x0 + (yy % 22 < 11 ? 4 : -4), yy), width: 7, height: 4), _but..color = m.reu);
+        }
       }
     } else {
-      _but.color = m.reu;
-      for (var i = 0; i < 6; i++) {
-        final rx = x + 3 + i * 8 + r() * 3;
-        c.drawArc(Rect.fromCenter(center: Offset(rx, mieng + 1), width: 10, height: 6), pi, pi, true, _but);
+      // Bụi hoa trên thân đá.
+      for (var i = 0; i < 3; i++) {
+        final o = Offset(8 + r() * (w - 16), 18 + r() * max(1, min(70, h - 24)));
+        for (var k = 0; k < 5; k++) {
+          c.drawCircle(o + Offset.fromDirection(k * 2 * pi / 5, 2.6), 2.1, _but..color = m.hoa);
+        }
+        c.drawCircle(o, 1.6, _but..color = const Color(0xFFF6C234));
       }
+    }
+    c.restore();
+  }
+
+  void _veSuong(Canvas c, double rong) {
+    c.drawRect(Rect.fromLTWH(0, 0, rong, TheGioi.cao), _but..color = m.may.withValues(alpha: 0.38 * suong));
+    for (var i = 0; i < 6; i++) {
+      final x = _lap(i * 131.0 - tg.cuon * (0.5 + i * 0.05)) - 120;
+      c.drawOval(Rect.fromLTWH(x, 90 + i * 52, 260, 34), _but..color = m.may.withValues(alpha: 0.3 * suong));
+    }
+  }
+
+  void _veLong(Canvas c, Offset o, double t) {
+    for (var i = 0; i < 7; i++) {
+      final g = i * 2 * pi / 7;
+      c
+        ..save()
+        ..translate(o.dx + cos(g) * 70 * t, o.dy + sin(g) * 50 * t + 60 * t * t)
+        ..rotate(g + t * 6)
+        ..drawOval(const Rect.fromLTWH(-4, -1.4, 8, 2.8), _but..color = (i.isEven ? const Color(0xFF2A2A33) : const Color(0xFFF4F4F0)).withValues(alpha: (1 - t * 1.4).clamp(0, 1)))
+        ..restore();
     }
   }
 
@@ -334,55 +462,92 @@ class VeTheGioi extends CustomPainter {
     }
   }
 
-  // Chim sáo: thân đen, mảng trắng trên cánh, mỏ và da quanh mắt vàng.
-  void _veChim(Canvas c, double x, double y, double goc) {
+  // Chim sáo: thân đen, mảng trắng trên cánh, mào ngắn, mỏ và da quanh mắt vàng.
+  void _veChim(Canvas c, Offset o, double goc) {
+    const den = Color(0xFF2A2A33), vang = Color(0xFFF6C234);
     c
       ..save()
-      ..translate(x, y)
-      ..rotate(goc);
+      ..translate(o.dx, o.dy)
+      ..rotate(goc)
+      ..scale(coChim);
+    final than = Path()
+      ..moveTo(12, -4)
+      ..cubicTo(11, -11, 2, -11, -3, -7)
+      ..cubicTo(-9, -4, -14, -4, -21, -6)
+      ..lineTo(-19, -1.5)
+      ..lineTo(-22, 1.5)
+      ..cubicTo(-13, 3, -10, 9, 0, 9)
+      ..cubicTo(8, 9, 13, 3, 12, -4)
+      ..close();
     if (m.vienChim case final v?) {
-      c.drawOval(
-        Rect.fromCenter(center: Offset.zero, width: 26, height: 21),
+      c.drawPath(
+        than,
         Paint()
           ..color = v
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
+          ..strokeWidth = 3.4
+          ..strokeJoin = StrokeJoin.round,
       );
     }
+    _veCanh(c, const Offset(2, -3), 0.8, const Color(0xFF15151B)); // cánh xa
     c
+      ..drawPath(than, _but..color = den)
+      // Mào
       ..drawPath(Path()
-        ..moveTo(-9, -2)
-        ..lineTo(-17, -5)
-        ..lineTo(-16, 3)
-        ..close(), _but..color = const Color(0xFF1F1F26))
-      ..drawOval(Rect.fromCenter(center: Offset.zero, width: 24, height: 19), _but..color = const Color(0xFF2A2A33))
-      ..drawOval(Rect.fromCenter(center: const Offset(1, 4), width: 16, height: 8), _but..color = const Color(0xFF44444F));
-    final dy = const [-7.0, -1.0, 4.0][khungCanh % 3];
+        ..moveTo(9, -8)
+        ..quadraticBezierTo(6, -13, 1, -12.5)
+        ..quadraticBezierTo(4, -10, 3, -8)
+        ..close(), _but..color = den)
+      // Bụng sáng
+      ..drawPath(Path()
+        ..moveTo(9, 3)
+        ..cubicTo(6, 9, -4, 9, -9, 4)
+        ..cubicTo(-3, 6, 4, 5, 9, 3)
+        ..close(), _but..color = const Color(0xFF5A5A68))
+      ..drawOval(Rect.fromCenter(center: const Offset(7.6, -4), width: 7.6, height: 6), _but..color = vang)
+      ..drawCircle(const Offset(8.2, -4.2), 1.8, _but..color = const Color(0xFF111111))
+      ..drawCircle(const Offset(8.8, -4.9), 0.6, _but..color = Colors.white)
+      ..drawPath(Path()
+        ..moveTo(11.3, -4.6)
+        ..quadraticBezierTo(16, -4.4, 18.5, -1)
+        ..lineTo(11.6, 0.4)
+        ..close(), _but..color = vang)
+      ..drawLine(
+          const Offset(11.8, -1.8),
+          const Offset(17.6, -1.3),
+          Paint()
+            ..color = const Color(0xFFB9801A)
+            ..strokeWidth = 0.7);
+    _veCanh(c, const Offset(0, -2), 1, const Color(0xFF17171E)); // cánh gần
+    c.restore();
+  }
+
+  void _veCanh(Canvas c, Offset vai, double co, Color mau) {
     c
-      ..drawPath(Path()
-        ..moveTo(-6, -1)
-        ..quadraticBezierTo(-2, dy - 4, 6, dy)
-        ..lineTo(3, 2)
-        ..close(), _but..color = const Color(0xFF1B1B22))
       ..save()
-      ..translate(1.5, (dy + 1) / 2)
-      ..rotate(-0.3)
-      ..drawOval(Rect.fromCenter(center: Offset.zero, width: 6, height: 3.6), _but..color = const Color(0xFFF4F4F0))
-      ..restore()
-      ..drawOval(Rect.fromCenter(center: const Offset(7, -3.5), width: 7.2, height: 6), _but..color = const Color(0xFFF6C234))
-      ..drawCircle(const Offset(7.5, -3.8), 1.5, _but..color = const Color(0xFF111111))
-      ..drawRect(const Rect.fromLTWH(7.8, -4.6, 0.8, 0.8), _but..color = Colors.white)
+      ..translate(vai.dx, vai.dy)
+      ..scale(co, co * (canh.abs() < 0.12 ? (canh < 0 ? -0.12 : 0.12) : canh))
+      // +1: cánh dựng lên và ngả về sau; -1: đập xuống.
       ..drawPath(Path()
-        ..moveTo(10.5, -2.5)
-        ..lineTo(17, -0.5)
-        ..lineTo(10.5, 1.5)
-        ..close(), _but..color = const Color(0xFFF6C234))
+        ..moveTo(6, 1)
+        ..cubicTo(3, -8, -4, -16, -13, -19)
+        ..quadraticBezierTo(-11, -14, -13, -12)
+        ..quadraticBezierTo(-9, -10, -11, -7)
+        ..quadraticBezierTo(-8, -4, -7, 1)
+        ..close(), _but..color = mau)
+      ..drawPath(Path()
+        ..moveTo(-1, -5)
+        ..quadraticBezierTo(-5, -11, -10, -13.5)
+        ..quadraticBezierTo(-8, -8, -5, -4)
+        ..close(), _but..color = const Color(0xFFF4F4F0))
       ..restore();
   }
 
   // Mặt đất: bờ cỏ + ruộng lúa có luống chạy theo tốc độ trò chơi.
-  void _veMatDat(Canvas c, double rong) {
-    const cao = TheGioi.cao, matDat = TheGioi.matDat, y = cao - matDat;
+  /// [them]: phần kéo dài tới đáy màn trên máy dài.
+  void _veMatDat(Canvas c, double rong, double them) {
+    const y = TheGioi.cao - TheGioi.matDat;
+    final matDat = TheGioi.matDat + them, cao = y + matDat, nghieng = matDat * 0.32;
     c
       ..drawRect(Rect.fromLTWH(0, y, rong, matDat), _but..color = m.lua)
       ..drawRect(Rect.fromLTWH(0, y, rong, 5), _but..color = m.bo);
@@ -390,15 +555,27 @@ class VeTheGioi extends CustomPainter {
     const buoc = 16.0;
     final lech = tg.cuon % buoc;
     final p = Path();
-    for (var x = -lech; x < rong + buoc; x += buoc) {
+    for (var x = -lech; x < rong + buoc + nghieng; x += buoc) {
       p
         ..moveTo(x, y + 8)
         ..lineTo(x + 4, y + 8)
-        ..lineTo(x - 6, cao)
-        ..lineTo(x - 10, cao)
+        ..lineTo(x + 2 - nghieng, cao)
+        ..lineTo(x - 4 - nghieng, cao)
         ..close();
     }
     c.drawPath(p, _but);
+    if (nuoc <= 0) return;
+    // Mặt hồ: phủ lên ruộng khi vào chặng Hồ Thủy Liêm.
+    c.drawRect(Rect.fromLTWH(0, y, rong, matDat), _but..color = m.nuoc.withValues(alpha: nuoc));
+    final song = Paint()
+      ..color = Colors.white.withValues(alpha: 0.55 * nuoc)
+      ..strokeWidth = 1.6
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i < (matDat - 8) / 11; i++) {
+      for (var x = -(tg.cuon * (0.8 + i * 0.1)) % 70 - 70; x < rong; x += 70) {
+        c.drawLine(Offset(x + i % 3 * 23, y + 8 + i * 11), Offset(x + i % 3 * 23 + 22, y + 8 + i * 11), song);
+      }
+    }
   }
 
   @override

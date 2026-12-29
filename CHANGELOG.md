@@ -4,6 +4,18 @@
 
 ## [Chưa phát hành]
 
+## [1.1.0] - chờ ký và đăng
+
+### Đổi
+- Giao diện riêng (phiếu game-kit BG-0043): màn chính là cảnh Núi Cấm có chim sáo bay vào, tên game trên đám mây, nút là biển gỗ.
+- Vách đá nhiều mặt cạnh, phình dần xa miệng khe, có rêu, dây leo và hoa; khung va chạm và độ khó giữ nguyên.
+- Chim sáo có hai cánh chuyển động liên tục: vỗ nhanh khi bay lên, lượn chậm khi rơi; va vách thì rơi xoay và bay lông.
+- Chặng Hồ Thủy Liêm có mặt hồ, chặng Mây mù có sương sau vách. Góc màn có đường lên núi sáu chặng.
+- Chọn cảnh sắc bằng tranh lớn; màn Kỷ lục có sườn núi ghi mốc sao.
+
+### Sửa
+- Chế độ Tối: chữ và nút màu nhấn đạt tương phản 4,5:1. Cỡ chữ hệ thống 2,0 không còn tràn. Điểm số đọc được trên mọi cảnh trời.
+
 ### Thêm
 - App Android `app/` (Flutter 3.50.3, `com.tsumind.chuchimvocanh`, ADR-0002 game-kit Phase G4): giữ 6 chặng và mọi số liệu bản web
   (trọng lực, lực vỗ, tốc độ, nhịp sinh vách, khe, trái thốt nốt +2), thế giới rộng theo tỉ lệ màn (cao 480 cố định), vật lý bước cố
