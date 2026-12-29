@@ -36,7 +36,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   final Map<TraiThotNot, double> _lucNhat = {};
 
   /// Pha vỗ cánh (radian), giây từ lúc va, độ hiện mặt hồ và sương.
-  double _pha = 0, _tRoi = 0, _nuoc = 0, _suong = 0;
+  double _pha = 0, _bien = 0.7, _tRoi = 0, _nuoc = 0, _suong = 0;
 
   @override
   void initState() {
@@ -64,6 +64,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     _bangChang = null;
     _lucNhat.clear();
     _pha = _tRoi = _nuoc = _suong = 0;
+    _bien = 0.7;
     _chay();
   }
 
@@ -89,8 +90,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       return;
     }
     if (_tamDung || _dangMoHop) return;
-    // Vỗ nhanh lúc bay lên, lượn chậm lúc rơi.
-    _pha += dt * (tg.dangBay ? (tg.vanToc < 0.5 ? 30 : 7) : 9);
+    // Vỗ nhanh, sải rộng lúc bay lên; dang cánh lượn lúc rơi.
+    final len = tg.dangBay && tg.vanToc < 0.5;
+    _bien += ((len ? 1 : (tg.dangBay ? 0.25 : 0.8)) - _bien) * min(1, dt * 14);
+    _pha += dt * (len ? 30 : (tg.dangBay ? 8 : 13));
     double toi(double a, double b) => a + (b - a) * min(1, dt * 1.6);
     _nuoc = toi(_nuoc, tg.chang == 1 ? 1 : 0);
     _suong = toi(_suong, const [0.0, 0.0, 0.0, 0.25, 1.0, 0.4][tg.chang]);
@@ -124,6 +127,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (tg == null || _tamDung || _dangMoHop || tg.trangThai == TrangThai.roi) return;
     final batDau = tg.trangThai == TrangThai.cho;
     tg.vo();
+    _pha = 0.4; // mỗi chạm là một nhịp đập xuống mới
     if (batDau) setState(() {});
   }
 
@@ -218,7 +222,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                           painter: VeTheGioi(
                             tg: _tg!,
                             m: _mau,
-                            canh: cos(_pha),
+                            pha: _pha,
+                            bien: _bien,
                             nuoc: _nuoc,
                             suong: _suong,
                             lucNhat: _lucNhat,

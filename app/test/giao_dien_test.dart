@@ -1,3 +1,7 @@
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:chu_chim_vo_canh/giao_dien/chim.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chu_chim_vo_canh/giao_dien/man_choi.dart';
 import 'package:chu_chim_vo_canh/giao_dien/man_phu.dart';
@@ -109,5 +113,26 @@ void main() {
     await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: noiDaXemHuongDan(), manDau: (_) => const ManChinh()));
     await t.pumpAndSettle();
     expect(t.getRect(find.text('Kỷ lục')).bottom, lessThanOrEqualTo(592));
+  });
+
+  test('chim sáo: mỗi pha vỗ cánh ra một dáng khác, vẽ gọn trong khung quanh tâm va chạm', () async {
+    Future<Uint8List> ve(double pha) async {
+      final g = ui.PictureRecorder();
+      final c = Canvas(g)..translate(40, 40);
+      veChimSao(c, pha: pha);
+      final a = await g.endRecording().toImage(80, 80);
+      return (await a.toByteData())!.buffer.asUint8List();
+    }
+
+    final len = await ve(0), xuong = await ve(3.4), gap = await ve(5);
+    expect(len, isNot(orderedEquals(xuong)));
+    expect(xuong, isNot(orderedEquals(gap)));
+    for (final b in [len, xuong, gap]) {
+      // Tâm va chạm nằm trên thân chim; bốn mép khung trống (không bị cắt).
+      expect(b[(40 * 80 + 40) * 4 + 3], 255);
+      for (var i = 0; i < 80; i++) {
+        expect(b[i * 4 + 3] + b[(79 * 80 + i) * 4 + 3] + b[i * 80 * 4 + 3] + b[(i * 80 + 79) * 4 + 3], 0);
+      }
+    }
   });
 }

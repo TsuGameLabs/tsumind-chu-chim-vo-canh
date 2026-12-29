@@ -5,4 +5,4 @@
 > Sửa xong file thì XÓA NGAY dòng khóa của mình, không đợi cuối phiên.
 > File đang bị người khác khóa: TUYỆT ĐỐI không sửa - gửi phiếu bàn giao thay thế.
 
-app/lib/giao_dien/, app/test/, app/tool/ | chim sáo giống thật (lm) | 06:23 30/12/2026
+(trống - không file nào đang khóa)

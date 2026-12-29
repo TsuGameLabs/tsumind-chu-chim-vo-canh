@@ -63,8 +63,9 @@ class _ManChinhState extends State<ManChinh> with SingleTickerProviderStateMixin
                   chim: Offset(-40 + 158 * e, 262 - 26 * sin(e * pi * 1.5)),
                   coChim: 2.3,
                   gocThem: -0.12 - 0.2 * cos(e * pi * 1.5),
-                  // Vỗ 5 nhịp, chậm dần, dừng ở tư thế giơ cánh.
-                  canh: 0.92 * cos(Curves.easeOut.transform(t) * 10 * pi),
+                  // Vỗ 7 nhịp, chậm dần, dừng ở tư thế sải cánh.
+                  pha: Curves.easeOut.transform(t) * 14 * pi + 0.55,
+                  bien: 1,
                 ),
               );
             },
