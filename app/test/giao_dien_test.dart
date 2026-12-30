@@ -57,7 +57,7 @@ void main() {
     }
   });
 
-  testWidgets('bay: chờ chạm, không chạm nữa thì rơi, hiện kết quả và ghi kỷ lục', (t) async {
+  testWidgets('bay: chờ chạm, không chạm nữa thì rơi, hiện kết quả; 0 điểm thì không báo kỷ lục', (t) async {
     final n = noiDaXemHuongDan();
     await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => const ManChoi(hatGiong: 1)));
     await t.pump();
@@ -70,7 +70,8 @@ void main() {
     }
     await t.pumpAndSettle();
     expect(find.text('Chim sáo đã va vách đá!'), findsOneWidget);
-    expect(SoKyLuc(n, thongTinGame.id).tot(0), isNotNull);
+    expect(find.text('Kỷ lục mới!'), findsNothing);
+    expect(SoKyLuc(n, thongTinGame.id).tot(0), isNull);
   });
 
   // Cổng ADR-0002 mục 3.3: 4,7 inch, máy tính bảng dọc/ngang, cỡ chữ hệ thống 1,3 và 2,0, Sáng/Tối.
