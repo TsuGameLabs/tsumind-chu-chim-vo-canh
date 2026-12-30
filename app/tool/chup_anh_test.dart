@@ -84,6 +84,7 @@ void main() {
   testWidgets('rs chinh-ngang', (t) => raSoat(t, 'chinh-ngang', const ManChinh(), co: const Size(1280, 800), dpr: 1));
   testWidgets('rs canh-sac', (t) => raSoat(t, 'canh-sac', const ManCanhSac()));
   testWidgets('rs ky-luc', (t) => raSoat(t, 'ky-luc', const ManKyLuc(), toi: true));
+  testWidgets('rs bay-tap', (t) => raSoat(t, 'bay-tap', const ManBayTap()));
 }
 
 /// Chụp có bóng đổ thật (flutter test mặc định vẽ bóng thành khối đen).

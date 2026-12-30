@@ -118,4 +118,13 @@ void main() {
     final sk = tg.tien(1 / 60);
     expect(sk.any((s) => s.loai == LoaiSuKien.va), isTrue);
   });
+
+  test('bay tập: vào thẳng chặng, điểm bắt đầu từ 0, vẫn lên chặng kế', () {
+    final tg = TheGioi(hatGiong: 2, changDau: 3);
+    expect(tg.chang, 3);
+    expect(tg.diem, 0);
+    expect(tg.c.khe, dsChang[3].khe);
+    tg.cot = dsChang[4].tuCot;
+    expect(tg.cotDaQua, dsChang[4].tuCot - dsChang[3].tuCot);
+  });
 }

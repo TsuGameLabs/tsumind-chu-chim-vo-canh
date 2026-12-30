@@ -6,10 +6,17 @@
 
 ## [1.1.0] - chờ ký và đăng
 
+### Thêm
+- Bay tập: vào thẳng chặng đã từng bay tới để luyện, không tính kỷ lục.
+- Sau khi tạm dừng, đếm 3-2-1 rồi chim mới bay tiếp, không rơi hẫng.
+- Bộ âm thanh riêng tự tổng hợp cho chạm, đúng, sai, thắng thay tiếng "tách" của hệ thống; tắt được trong Cài đặt.
+
 ### Đổi
 - Giao diện riêng (phiếu game-kit BG-0043): màn chính là cảnh Núi Cấm có chim sáo bay vào, tên game trên đám mây, nút là biển gỗ.
 - Vách đá nhiều mặt cạnh, phình dần xa miệng khe, có rêu, dây leo và hoa; khung va chạm và độ khó giữ nguyên.
-- Chim sáo có hai cánh chuyển động liên tục: vỗ nhanh khi bay lên, lượn chậm khi rơi; va vách thì rơi xoay và bay lông.
+- Chim vẽ lại theo chim sáo nâu thật: đầu đen, mắt và mỏ vàng, mảng trắng ở cánh, đuôi xoè mút trắng. Cánh dựng theo khớp vai - cổ tay
+  với từng lớp lông: đập xuống thì sải rộng, kéo lên thì gập lại, dang lượn khi rơi; mỗi lần chạm là một nhịp đập mới. Khung va chạm giữ nguyên.
+- Mây, cây thốt nốt, trái thốt nốt và tượng Phật trên đỉnh núi vẽ lại rõ hình hơn.
 - Chặng Hồ Thủy Liêm có mặt hồ, chặng Mây mù có sương sau vách. Góc màn có đường lên núi sáu chặng.
 - Chọn cảnh sắc bằng tranh lớn; màn Kỷ lục có sườn núi ghi mốc sao.
 
