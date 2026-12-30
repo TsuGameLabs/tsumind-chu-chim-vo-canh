@@ -14,7 +14,7 @@ const thongTinGame = ThongTinGame(
   cachChoi: [
     ('Chạm để vỗ cánh', 'Chạm bất kỳ đâu trên màn hình, chim sáo vỗ cánh bay lên. Thả tay thì chim rơi dần - giữ nhịp đều để bay qua khe vách đá.', Icons.touch_app_rounded),
     ('Vách đá và trái thốt nốt', 'Mỗi vách đá vượt qua được 1 điểm. Trái thốt nốt giữa hai vách được thêm 2 điểm. Chạm vách hoặc mặt ruộng là kết thúc.', Icons.landscape_rounded),
-    ('Sáu chặng Núi Cấm', 'Càng bay xa càng nhanh, khe càng hẹp: Chân núi, Hồ Thủy Liêm, Rừng thốt nốt, Vách đá, Mây mù, Vồ Bồ Hong.', Icons.flag_rounded),
+    ('Sáu chặng Núi Cấm', 'Càng bay xa càng nhanh, khe càng hẹp: Chân núi, Hồ Thủy Liêm, Rừng thốt nốt, Vách đá, Mây mù, Vồ Bồ Hong. Chặng nào đã bay tới thì vào Bay tập để luyện riêng.', Icons.flag_rounded),
   ],
 );
 

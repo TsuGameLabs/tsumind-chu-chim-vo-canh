@@ -25,6 +25,7 @@
 
 ## Đã hoàn thành (mới nhất trên cùng)
 
+- 30/12/2026 - Nâng cấp thêm vào bản 1.1.0 (chưa ký, chưa đăng): Bay tập: vào thẳng chặng đã từng bay tới để luyện, không tính kỷ lục. Âm thanh từ gói chung. Chi tiết ở `CHANGELOG.md`.
 - 30/12/2026 - Vẽ lại chim sáo nâu giống thật (`app/lib/giao_dien/chim.dart`), mây, thốt nốt, tượng; vào cùng bản 1.1.0 chưa đăng.
   Bảng rà dáng chim: `flutter test --update-goldens tool/xem_chim_test.dart`.
 - 26/12/2026 - Gỡ `web/` (ADR-0003 game-kit mục 4.4, sửa 26/12/2026: chưa có người chơi thật nên không chờ APK đầu tiên). Tên miền

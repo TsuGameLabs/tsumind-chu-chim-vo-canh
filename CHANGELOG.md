@@ -6,6 +6,11 @@
 
 ## [1.1.0] - chờ ký và đăng
 
+### Thêm
+- Bay tập: vào thẳng chặng đã từng bay tới để luyện, không tính kỷ lục.
+- Sau khi tạm dừng, đếm 3-2-1 rồi chim mới bay tiếp, không rơi hẫng.
+- Bộ âm thanh riêng tự tổng hợp cho chạm, đúng, sai, thắng thay tiếng "tách" của hệ thống; tắt được trong Cài đặt.
+
 ### Đổi
 - Giao diện riêng (phiếu game-kit BG-0043): màn chính là cảnh Núi Cấm có chim sáo bay vào, tên game trên đám mây, nút là biển gỗ.
 - Vách đá nhiều mặt cạnh, phình dần xa miệng khe, có rêu, dây leo và hoa; khung va chạm và độ khó giữ nguyên.

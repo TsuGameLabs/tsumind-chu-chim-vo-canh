@@ -133,8 +133,10 @@ class _ManChinhState extends State<ManChinh> with SingleTickerProviderStateMixin
           ),
           const SizedBox(height: 12),
           Row(children: [
+            Expanded(child: BienGo(nhan: 'Bay tập', bieuTuong: Icons.flag_rounded, khiCham: () => _sang(const ManBayTap()))),
+            const SizedBox(width: 8),
             Expanded(child: BienGo(nhan: 'Cảnh sắc', bieuTuong: Icons.landscape_rounded, khiCham: () => _sang(const ManCanhSac()))),
-            const SizedBox(width: 12),
+            const SizedBox(width: 8),
             Expanded(child: BienGo(nhan: 'Kỷ lục', bieuTuong: Icons.emoji_events_rounded, khiCham: () => _sang(const ManKyLuc()))),
           ]),
         ]),
@@ -205,16 +207,16 @@ class BienGo extends StatelessWidget {
           child: CustomPaint(
             painter: const _VeVanGo(),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 56),
+              constraints: const BoxConstraints(minHeight: 64),
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
                 child: Center(
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Icon(bieuTuong, color: Colors.white),
-                      const SizedBox(width: 8),
-                      Text(nhan, style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                      const SizedBox(height: 2),
+                      Text(nhan, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.w800)),
                     ]),
                   ),
                 ),
@@ -247,6 +249,103 @@ class _VeVanGo extends CustomPainter {
 
   @override
   bool shouldRepaint(_VeVanGo old) => false;
+}
+
+/// Bay tập: vào thẳng một chặng đã từng bay tới để luyện, không tính kỷ lục.
+class ManBayTap extends StatelessWidget {
+  const ManBayTap({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dv = DichVuGame.cua(context);
+    final xaNhat = dv.kyLuc.top(0).fold(0, (m, k) => max(m, k.luot));
+    final den = changTheoCot(xaNhat);
+    final b = TuyChon.cua(dv.noi).bangMau(DateTime.now());
+    final mau = Theme.of(context).colorScheme;
+    return Scaffold(
+      appBar: AppBar(title: const Text('Bay tập')),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: LayoutBuilder(builder: (context, k) {
+              final cao = ((k.maxHeight - 24 - 10 * (dsChang.length - 1)) / dsChang.length).clamp(96.0, 150.0);
+              return ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                itemCount: dsChang.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                itemBuilder: (context, i) {
+                  final c = dsChang[i];
+                  final mo = i <= den;
+                  final phu = mo ? (i == 0 ? 'Khởi động ở chân núi' : 'Nhanh ${(c.tocDo / dsChang[0].tocDo).toStringAsFixed(1).replaceAll('.', ',')} lần chặng đầu') : 'Bay qua ${c.tuCot} vách để mở';
+                  final tg = TheGioi(rong: 900)
+                    ..cuon = i * 260.0 - 300
+                    ..vach.add(VachDa(x: 700, caoTren: 330 - c.khe, khe: c.khe, hat: 5 + i, soThuTu: 1));
+                  return Semantics(
+                    button: mo,
+                    label: 'Chặng ${i + 1}, ${c.ten}. $phu',
+                    excludeSemantics: true,
+                    onTap: () => _cham(context, i, mo),
+                    child: GestureDetector(
+                      onTap: () => _cham(context, i, mo),
+                      child: Container(
+                        height: cao,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(18)),
+                        foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(18), border: Border.all(color: mau.outline, width: 1.5)),
+                        child: Stack(fit: StackFit.expand, children: [
+                          FittedBox(
+                            fit: BoxFit.cover,
+                            alignment: const Alignment(1, 0.8),
+                            child: SizedBox(
+                              width: 900,
+                              height: 480,
+                              child: CustomPaint(painter: VeTheGioi(tg: tg, m: b, lanVe: 0, coChim: 2.4, chim: const Offset(590, 280), nuoc: i == 1 ? 1 : 0, suong: i == 4 ? 1 : 0)),
+                            ),
+                          ),
+                          if (!mo) const ColoredBox(color: Color(0x8C1D2430)),
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: Container(
+                              margin: const EdgeInsets.all(10),
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                              decoration: BoxDecoration(color: const Color(0xD91D2430), borderRadius: BorderRadius.circular(12)),
+                              child: MediaQuery.withClampedTextScaling(
+                                maxScaleFactor: 1.2,
+                                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                                  Icon(mo ? Icons.play_arrow_rounded : Icons.lock_rounded, color: mo ? const Color(0xFFF6C234) : Colors.white, size: 28),
+                                  const SizedBox(width: 8),
+                                  Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                    Text('${i + 1} · ${c.ten}', style: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+                                    Text(phu, style: const TextStyle(color: Colors.white, fontSize: 13)),
+                                  ]),
+                                ]),
+                              ),
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  );
+                },
+              );
+            }),
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _cham(BuildContext context, int i, bool mo) {
+    if (!mo) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(SnackBar(content: Text('Bay qua ${dsChang[i].tuCot} vách trong một lượt để mở chặng này')));
+      return;
+    }
+    DichVuGame.cua(context).phanHoi.cham();
+    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => ManChoi(changDau: i)));
+  }
 }
 
 class ManCanhSac extends StatefulWidget {

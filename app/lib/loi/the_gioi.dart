@@ -86,9 +86,11 @@ class SuKien {
 }
 
 class TheGioi {
-  TheGioi({double rong = 320, int? hatGiong})
+  TheGioi({double rong = 320, int? hatGiong, this.changDau = 0})
       : rong = max(320, rong),
         _r = Random(hatGiong) {
+    chang = changDau;
+    cot = dsChang[changDau].tuCot;
     chimY = cao / 2;
   }
 
@@ -101,6 +103,9 @@ class TheGioi {
   static const _buoc = 1 / 120;
 
   final double rong;
+
+  /// Chặng bắt đầu; khác 0 là bay tập, không tính kỷ lục.
+  final int changDau;
   final Random _r;
 
   double get chimX => rong * 0.3;
@@ -121,7 +126,9 @@ class TheGioi {
   int _soThuTuKe = 1;
   double _du = 0;
 
-  int get diem => cot + trai * 2;
+  /// Số vách vượt được trong lượt này (bay tập không tính các vách của chặng trước).
+  int get cotDaQua => cot - dsChang[changDau].tuCot;
+  int get diem => cotDaQua + trai * 2;
   Chang get c => dsChang[chang];
   bool get dangBay => trangThai == TrangThai.bay;
 

@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+import 'package:chu_chim_vo_canh/loi/the_gioi.dart';
+import 'package:chu_chim_vo_canh/giao_dien/canh.dart';
 import 'package:chu_chim_vo_canh/giao_dien/chim.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:chu_chim_vo_canh/giao_dien/man_choi.dart';
@@ -95,6 +97,49 @@ void main() {
       });
     }
   }
+
+  testWidgets('tiếp tục sau tạm dừng: đếm 3-2-1, trong lúc đếm chim đứng yên', (t) async {
+    await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: noiDaXemHuongDan(), manDau: (_) => const ManChoi(hatGiong: 1)));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.tapAt(const Offset(200, 400));
+    await t.pump(const Duration(milliseconds: 100));
+    await t.tap(find.byTooltip('Tạm dừng'));
+    await t.pump(const Duration(milliseconds: 500));
+    await t.tap(find.text('Tiếp tục'));
+    await t.pump(const Duration(milliseconds: 300));
+    TheGioi tg() => (t.widget<CustomPaint>(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is VeTheGioi)).painter! as VeTheGioi).tg;
+    expect(find.text('3'), findsOneWidget);
+    final y = tg().chimY;
+    await t.pump(const Duration(milliseconds: 650));
+    expect(find.text('2'), findsOneWidget);
+    expect(tg().chimY, y);
+    await t.pump(const Duration(milliseconds: 650));
+    await t.pump(const Duration(milliseconds: 650));
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 16));
+    }
+    expect(tg().chimY, lessThan(y), reason: 'bay tiếp bằng một nhịp vỗ lên');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('bay tập: chỉ mở chặng đã tới, không ghi kỷ lục', (t) async {
+    final n = noiDaXemHuongDan();
+    await SoKyLuc(n, thongTinGame.id).ghi(0, KetQuaLuot(diem: 9, sao: 1, giay: 20, luot: 9, ngay: DateTime(2026)));
+    await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: n, manDau: (_) => const ManBayTap()));
+    await t.pumpAndSettle();
+    expect(find.byIcon(Icons.play_arrow_rounded), findsNWidgets(3));
+    await t.tap(find.textContaining('Rừng thốt nốt'));
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    expect(find.text('Bay tập · Rừng thốt nốt'), findsOneWidget);
+    await t.tapAt(const Offset(200, 400));
+    for (var i = 0; i < 60; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('không tính khi bay tập'), findsOneWidget);
+    expect(SoKyLuc(n, thongTinGame.id).top(0).length, 1);
+    await t.pumpWidget(const SizedBox());
+  });
 
   testWidgets('giảm chuyển động: màn chính hiện đủ ngay, không chờ hoạt ảnh', (t) async {
     final n = noiDaXemHuongDan();

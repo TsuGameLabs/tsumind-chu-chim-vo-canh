@@ -13,7 +13,10 @@ import 'tuy_chon.dart';
 /// Màn bay: toàn màn hình, chạm bất kỳ đâu để vỗ cánh. Vòng lặp bằng `Ticker` (đồng bộ vsync 60/90/120 Hz), vật lý bước
 /// cố định trong `TheGioi`, vẽ một `CustomPainter` - không widget nào dựng lại theo khung ngoài lớp vẽ và điểm số.
 class ManChoi extends StatefulWidget {
-  const ManChoi({super.key, this.hatGiong});
+  const ManChoi({super.key, this.hatGiong, this.changDau = 0});
+
+  /// Bay tập từ chặng này (0: bay bình thường từ chân núi).
+  final int changDau;
 
   /// Cho test: cố định chuỗi vách đá.
   final int? hatGiong;
@@ -29,6 +32,10 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   Duration _lanTruoc = Duration.zero;
   final _lanVe = ValueNotifier<int>(0);
   bool _tamDung = false;
+
+  /// Đếm ngược 3-2-1 trước khi bay tiếp để người chơi kịp đặt tay; 0 là không đếm.
+  int _demNguoc = 0;
+  Timer? _henDem;
   bool _dangMoHop = false;
   late BangMau _mau;
   String? _bangChang;
@@ -52,6 +59,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
 
   @override
   void dispose() {
+    _henDem?.cancel();
     _ticker.dispose();
     _lanVe.dispose();
     unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
@@ -59,7 +67,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   }
 
   void _moi() {
-    _tg = TheGioi(rong: _rongTheGioi, hatGiong: widget.hatGiong);
+    _tg = TheGioi(rong: _rongTheGioi, hatGiong: widget.hatGiong, changDau: widget.changDau);
     _tamDung = false;
     _bangChang = null;
     _lucNhat.clear();
@@ -105,7 +113,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     for (final s in sk) {
       switch (s.loai) {
         case LoaiSuKien.nhatTrai:
-          dv.phanHoi.dung();
+          if (dv.caiDat.rung) unawaited(HapticFeedback.lightImpact());
+          dv.phanHoi.tieng(Tieng.nhat);
           for (final v in tg.vach) {
             if (v.trai case final t? when t.nhat) _lucNhat.putIfAbsent(t, () => tg.thoiGian);
           }
@@ -113,10 +122,11 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
           _bangChang = 'Chặng ${s.chang! + 1} · ${dsChang[s.chang!].ten}';
           _maBang++;
         case LoaiSuKien.va:
-          dv.phanHoi.sai();
+          if (dv.caiDat.rung) unawaited(HapticFeedback.mediumImpact());
+          dv.phanHoi.tieng(Tieng.va);
           unawaited(_ketThuc());
         case LoaiSuKien.quaVach:
-          break;
+          dv.phanHoi.tieng(Tieng.cham);
       }
     }
     if (tg.cot != cotTruoc || tg.trai != traiTruoc || _bangChang != null) setState(() {});
@@ -127,6 +137,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (tg == null || _tamDung || _dangMoHop || tg.trangThai == TrangThai.roi) return;
     final batDau = tg.trangThai == TrangThai.cho;
     tg.vo();
+    DichVuGame.cua(context).phanHoi.tieng(Tieng.canh);
     _pha = 0.4; // mỗi chạm là một nhịp đập xuống mới
     if (batDau) setState(() {});
   }
@@ -138,6 +149,24 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     await Future<void>.delayed(dv.caiDat.thoiLuong(const Duration(milliseconds: 650), heThongGiam: MediaQuery.of(context).disableAnimations));
     _dung();
     if (!mounted) return;
+    if (widget.changDau > 0) {
+      final chon = await moKetQua(
+        context,
+        tieuDe: 'Bay tập · ${dsChang[widget.changDau].ten}',
+        sao: null,
+        soLieu: [
+          ('Vách đá vượt qua', '${tg.cotDaQua}'),
+          ('Trái thốt nốt', '${tg.trai}'),
+          ('Chặng xa nhất', '${tg.chang + 1} · ${tg.c.ten}'),
+          ('Kỷ lục', 'không tính khi bay tập'),
+        ],
+      );
+      _dangMoHop = false;
+      if (!mounted) return;
+      chon == LuaChonKetQua.veManChinh ? Navigator.of(context).pop() : setState(_moi);
+      return;
+    }
+    if (saoTheoCot(tg.cot) > 0) dv.phanHoi.thang();
     final kq = KetQuaLuot(diem: tg.diem, sao: saoTheoCot(tg.cot), giay: tg.thoiGian.round(), luot: tg.cot, ngay: DateTime.now());
     final moi = await dv.kyLuc.ghi(0, kq);
     if (!mounted) return;
@@ -166,10 +195,34 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     }
   }
 
+  /// Đếm 3-2-1 rồi mới cho chim bay tiếp; rời app giữa lúc đếm thì quay lại tạm dừng.
+  void _bayTiep() {
+    setState(() => _demNguoc = 3);
+    DichVuGame.cua(context).phanHoi.tieng(Tieng.cham);
+    _henDem?.cancel();
+    _henDem = Timer.periodic(const Duration(milliseconds: 650), (h) {
+      if (!mounted) return h.cancel();
+      setState(() => _demNguoc--);
+      if (_demNguoc > 0) {
+        DichVuGame.cua(context).phanHoi.tieng(Tieng.cham);
+        return;
+      }
+      h.cancel();
+      _tamDung = false;
+      _tg?.vo(); // mở đầu bằng một nhịp vỗ, chim không rơi hẫng
+      _pha = 0.4;
+      _chay();
+    });
+  }
+
   Future<void> _moTamDung() async {
     final tg = _tg;
     if (tg == null || _dangMoHop || !tg.dangBay) return;
-    setState(() => _tamDung = true);
+    _henDem?.cancel();
+    setState(() {
+      _tamDung = true;
+      _demNguoc = 0;
+    });
     _dangMoHop = true;
     _dung();
     final chon = await moTamDung(context);
@@ -177,8 +230,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (!mounted) return;
     switch (chon) {
       case LuaChonTamDung.tiepTuc:
-        setState(() => _tamDung = false);
-        _chay();
+        _bayTiep();
       case LuaChonTamDung.choiLai:
         setState(_moi);
       case LuaChonTamDung.veManChinh:
@@ -192,7 +244,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final dangBay = tg?.dangBay ?? false;
     return TuTamDung(
       khiAn: () {
-        if (dangBay && !_tamDung && !_dangMoHop) unawaited(_moTamDung());
+        if (dangBay && (!_tamDung || _demNguoc > 0) && !_dangMoHop) unawaited(_moTamDung());
       },
       child: PopScope(
         canPop: !dangBay,
@@ -305,7 +357,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                       ),
                   ]),
                   if (tg.trai > 0)
-                    _The(child: Text('${tg.cot} vách · ${tg.trai} trái thốt nốt', style: tt.labelLarge?.copyWith(color: Colors.white))),
+                    _The(child: Text('${tg.cotDaQua} vách · ${tg.trai} trái thốt nốt', style: tt.labelLarge?.copyWith(color: Colors.white))),
                 ],
               ),
             ),
@@ -322,8 +374,26 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
                     const Icon(Icons.touch_app_rounded, color: Colors.white, size: 36),
                     const SizedBox(height: 6),
                     Text('Chạm để bay', style: tt.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w800)),
-                    Text('Mỗi chạm là một nhịp vỗ cánh', style: tt.bodyMedium?.copyWith(color: Colors.white)),
+                    Text(widget.changDau > 0 ? 'Bay tập · ${tg.c.ten}' : 'Mỗi chạm là một nhịp vỗ cánh', style: tt.bodyMedium?.copyWith(color: Colors.white)),
                   ],
+                ),
+              ),
+            ),
+          ),
+        if (_demNguoc > 0)
+          Align(
+            alignment: const Alignment(0, -0.2),
+            child: IgnorePointer(
+              child: Semantics(
+                liveRegion: true,
+                label: 'Bay tiếp sau $_demNguoc',
+                excludeSemantics: true,
+                child: Container(
+                  width: 132,
+                  height: 132,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: const Color(0xD91D2430), shape: BoxShape.circle, border: Border.all(color: const Color(0xFFF6C234), width: 5)),
+                  child: Text('$_demNguoc', textScaler: TextScaler.noScaling, style: const TextStyle(color: Colors.white, fontSize: 76, height: 1.1, fontWeight: FontWeight.w900)),
                 ),
               ),
             ),
