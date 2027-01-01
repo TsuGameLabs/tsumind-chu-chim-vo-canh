@@ -125,6 +125,23 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('màn khoá cập nhật sắp hiện giữa lúc bay: điểm đang có được ghi một lần; bay tập thì không', (t) async {
+    TheGioi tg() => (t.widget<CustomPaint>(find.byWidgetPredicate((w) => w is CustomPaint && w.painter is VeTheGioi)).painter! as VeTheGioi).tg;
+    for (final tap in [false, true]) {
+      final n = noiDaXemHuongDan();
+      await t.pumpWidget(UngDungGame(key: UniqueKey(), thongTin: thongTinGame, noi: n, manDau: (_) => ManChoi(hatGiong: 1, changDau: tap ? 1 : 0)));
+      await t.pump(const Duration(milliseconds: 500));
+      await t.tapAt(const Offset(200, 400));
+      await t.pump(const Duration(milliseconds: 50));
+      tg().trai = 2;
+      final ghi = t.widget<GiuVan>(find.byType(GiuVan)).ghi!;
+      await ghi();
+      await ghi();
+      expect(SoKyLuc(n, thongTinGame.id).top(0).length, tap ? 0 : 1);
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
   testWidgets('bay tập: chỉ mở chặng đã tới, không ghi kỷ lục', (t) async {
     final n = noiDaXemHuongDan();
     await SoKyLuc(n, thongTinGame.id).ghi(0, KetQuaLuot(diem: 9, sao: 1, giay: 20, luot: 9, ngay: DateTime(2026)));

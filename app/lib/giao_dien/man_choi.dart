@@ -37,6 +37,9 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   int _demNguoc = 0;
   Timer? _henDem;
   bool _dangMoHop = false;
+
+  /// Lượt ghi kỷ lục của ván này; `null` là chưa ghi.
+  Future<bool>? _luotGhi;
   late BangMau _mau;
   String? _bangChang;
   int _maBang = 0;
@@ -68,6 +71,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
 
   void _moi() {
     _tg = TheGioi(rong: _rongTheGioi, hatGiong: widget.hatGiong, changDau: widget.changDau);
+    _luotGhi = null;
     _tamDung = false;
     _bangChang = null;
     _lucNhat.clear();
@@ -142,6 +146,18 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     if (batDau) setState(() {});
   }
 
+  KetQuaLuot _ketQua(TheGioi tg) =>
+      KetQuaLuot(diem: tg.diem, sao: saoTheoCot(tg.cot), giay: tg.thoiGian.round(), luot: tg.cot, ngay: DateTime.now());
+
+  /// Ghi kỷ lục của lượt bay này, mỗi lượt đúng một lần.
+  Future<bool> _ghiKyLuc(TheGioi tg) => _luotGhi ??= DichVuGame.cua(context).kyLuc.ghi(0, _ketQua(tg));
+
+  /// Màn khoá cập nhật sắp hiện giữa lúc bay: điểm đang có được tính. Bay tập thì không.
+  Future<void> _ghiTruocKhoa() async {
+    final tg = _tg;
+    if (tg != null && tg.trangThai != TrangThai.cho && widget.changDau == 0) await _ghiKyLuc(tg);
+  }
+
   Future<void> _ketThuc() async {
     final tg = _tg!;
     final dv = DichVuGame.cua(context);
@@ -167,8 +183,8 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
       return;
     }
     if (saoTheoCot(tg.cot) > 0) dv.phanHoi.thang();
-    final kq = KetQuaLuot(diem: tg.diem, sao: saoTheoCot(tg.cot), giay: tg.thoiGian.round(), luot: tg.cot, ngay: DateTime.now());
-    final moi = await dv.kyLuc.ghi(0, kq);
+    final kq = _ketQua(tg);
+    final moi = await _ghiKyLuc(tg);
     if (!mounted) return;
     final chon = await moKetQua(
       context,
@@ -244,6 +260,7 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
     final dangBay = tg?.dangBay ?? false;
     return GiuVan(
       ban: tg != null && tg.trangThai != TrangThai.cho,
+      ghi: _ghiTruocKhoa,
       child: TuTamDung(
         khiAn: () {
           if (dangBay && (!_tamDung || _demNguoc > 0) && !_dangMoHop) unawaited(_moTamDung());
