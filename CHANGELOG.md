@@ -7,6 +7,7 @@
 ## [1.2.0] - 02/01/2027
 
 ### Đổi
+- Mục Quyền riêng tư ở màn Giới thiệu chỉ nói nơi lưu tiến độ và các kết nối mạng.
 - Vách đá vẽ lại: mép đá cong mềm, kết cấu đá thật, khe nứt và thớ đá, rêu bám mép, dây leo ở vách trên, thảm cỏ và hoa dại ở vách dưới. Màu đá theo đúng cảnh ban ngày, hoàng hôn, ban đêm.
 - Cách tính va chạm giữ nguyên.
 
