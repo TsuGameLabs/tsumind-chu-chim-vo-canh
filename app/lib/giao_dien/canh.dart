@@ -1,4 +1,4 @@
-/// Bối cảnh Núi Cấm (Thất Sơn, An Giang) vẽ thủ tục - chuyển từ `web/game/canh-nui-cam.js`, không ảnh ngoài.
+/// Bối cảnh Núi Cấm (Thất Sơn, An Giang) vẽ thủ tục - chuyển từ `web/game/canh-nui-cam.js`, chỉ kết cấu đá là ảnh (`assets/da.webp`).
 /// Lớp (xa -> gần): bầu trời, mặt trời/trăng, dãy Thất Sơn có tượng Phật trên đỉnh, mây, đồi rừng, hàng thốt nốt;
 /// vách đá (chướng ngại), trái thốt nốt (vật phẩm), chim sáo (nhân vật), ruộng lúa (mặt đất).
 library;
@@ -6,6 +6,7 @@ library;
 import 'dart:math';
 import 'dart:ui' as ui;
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../loi/the_gioi.dart';
@@ -360,16 +361,31 @@ class VeTheGioi extends CustomPainter {
   }
 
   // Vách đã ghi sẵn thành ảnh véc-tơ: mỗi khung hình chỉ dời và phát lại, không dựng lại đường nét.
-  static final _anh = Expando<(BangMau, double, ui.Picture)>();
+  static final _anh = Expando<(BangMau, double, bool, ui.Picture)>();
+
+  /// Kết cấu đá xám, nhuộm theo bảng màu lúc vẽ. Chưa nạp xong (hoặc nạp lỗi) thì vách là màu trơn có khe nứt.
+  static ui.Image? _daXam;
+  static Future<void>? _luotNap;
+
+  static Future<void> napDa() => _luotNap ??= () async {
+        try {
+          final d = await rootBundle.load('assets/da.webp');
+          final b = await ui.instantiateImageCodec(d.buffer.asUint8List(d.offsetInBytes, d.lengthInBytes));
+          _daXam = (await b.getNextFrame()).image;
+        } on Object catch (e) {
+          debugPrint('Không nạp được kết cấu đá: $e');
+        }
+      }();
 
   ui.Picture _anhVach(VachDa v, double tren, double hDuoi) {
-    if (_anh[v] case (final b, final t, final a) when b == m && t == tren) return a;
+    final coDa = _daXam != null;
+    if (_anh[v] case (final b, final t, final d, final a) when b == m && t == tren && d == coDa) return a;
     final ghi = ui.PictureRecorder();
     final c = Canvas(ghi);
     if (v.caoTren + tren > 0) _veVach(c, v.caoTren, v.caoTren + tren, true, v.hat);
     _veVach(c, v.dinhDuoi, hDuoi, false, v.hat ^ 0x5bd1e995);
     final a = ghi.endRecording();
-    _anh[v] = (m, tren, a);
+    _anh[v] = (m, tren, coDa, a);
     return a;
   }
 
@@ -378,88 +394,177 @@ class VeTheGioi extends CustomPainter {
   void _veVach(Canvas c, double mieng, double h, bool laTren, int hat) {
     final r = taoNgauNhien(hat);
     const w = VachDa.rong;
-    c.save();
-    c.translate(0, mieng);
-    if (laTren) c.scale(1, -1); // từ đây +y luôn là hướng xa khe
-    // Mép trái/phải phình dần theo bậc đá.
-    final p = Path()..moveTo(9, 0);
-    final trai = <Offset>[], phai = <Offset>[];
-    var y = 10.0;
-    while (y < h) {
-      final phinh = 3 + 13 * min(1.0, y / 150);
-      trai.add(Offset(1.5 - r() * phinh, y));
-      phai.add(Offset(w - 1.5 + r() * phinh, y));
-      y += 20 + r() * 26;
-    }
-    trai.add(Offset(-8, h));
-    phai.add(Offset(w + 8, h));
-    p.lineTo(w - 9, 0);
-    p
-      ..lineTo(w - 2, 3)
-      ..lineTo(phai.first.dx, phai.first.dy);
-    phai.skip(1).forEach((o) => p.lineTo(o.dx, o.dy));
-    for (final o in trai.reversed) {
-      p.lineTo(o.dx, o.dy);
-    }
-    p
-      ..lineTo(2, 3)
-      ..close();
     c
-      ..drawPath(p, _but..color = m.da)
       ..save()
-      ..clipPath(p);
-    // Mặt đá: sống đá chạy dọc, bên trái hứng sáng, bên phải khuất; mỗi bậc một sắc độ khác nhau.
-    var song = Offset(16 + r() * 18, 0);
-    for (var i = -1; i < trai.length - 1; i++) {
-      final a = i < 0 ? const Offset(-2, 0) : trai[i], b = trai[i + 1];
-      final d = i < 0 ? const Offset(w + 2, 0) : phai[i], e = phai[i + 1];
-      final ke = Offset(12 + r() * 28, b.dy + (r() - 0.5) * 12);
-      void mat(List<Offset> o, Color mau) => c.drawPath(Path()..addPolygon(o, true), _but..color = mau);
-      mat([a, song, ke, b], Color.lerp(m.daSang, m.da, r() * 0.75)!);
-      mat([song, d, e, ke], Color.lerp(m.da, m.daToi, 0.35 + r() * 0.6)!);
-      // Mảng vỡ nhỏ ở sống đá.
-      mat([song, Offset(song.dx + 6 + r() * 8, song.dy + 9), ke], Color.lerp(m.da, m.daToi, r() * 0.3)!);
-      song = ke;
+      ..translate(0, mieng);
+    if (laTren) c.scale(1, -1); // từ đây +y luôn là hướng xa khe
+    final cao = h + 6;
+
+    // Mép đá: tổng ba sóng lệch pha, luôn nằm trong 0..1, nhân với độ phình tăng dần khi xa khe.
+    List<Offset> mep(double goc, int huong) {
+      final p1 = r() * 2 * pi, p2 = r() * 2 * pi, p3 = r() * 2 * pi;
+      return [
+        for (var y = 4.0; y < cao + 7; y += 7)
+          Offset(goc + huong * (3 + 11 * min(1.0, y / 130)) * (0.5 + 0.27 * sin(y / 41 + p1) + 0.15 * sin(y / 17 + p2) + 0.08 * sin(y / 7.5 + p3)), y),
+      ];
     }
-    c.restore();
-    // Rêu phủ miệng khe.
-    final reu = Path()..moveTo(6, 0.5);
-    reu.lineTo(w - 6, 0.5);
-    reu.quadraticBezierTo(w + 2, 1, w + 1, 8);
-    var x = w;
-    while (x > 0) {
-      final b = min(x, 7 + r() * 5);
-      reu.quadraticBezierTo(x - b / 2, 12 + r() * 9, x - b, 7);
-      x -= b;
-    }
-    reu
-      ..quadraticBezierTo(-2, 1, 6, 0.5)
-      ..close();
-    c.drawPath(reu, _but..color = m.reu);
-    if (laTren) {
-      // Dây leo bò dọc hai bên thân đá, xa miệng khe.
-      final day = Paint()
-        ..color = m.reu
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 2;
-      for (final x0 in [4 + r() * 8, w - 14 + r() * 8]) {
-        final dai = min(h, 40 + r() * 60);
-        c.drawPath(Path()
-          ..moveTo(x0, 6)
-          ..cubicTo(x0 + 8, dai * 0.3, x0 - 8, dai * 0.7, x0, dai), day);
-        for (var yy = 14.0; yy < dai; yy += 11) {
-          c.drawOval(Rect.fromCenter(center: Offset(x0 + (yy % 22 < 11 ? 4 : -4), yy), width: 7, height: 4), _but..color = m.reu);
-        }
+
+    final trai = mep(1.5, -1), phai = mep(w - 1.5, 1);
+    final than = Path()..moveTo(3, 0);
+    void men(Iterable<Offset> ds) {
+      Offset? truoc;
+      for (final o in ds) {
+        if (truoc != null) than.quadraticBezierTo(truoc.dx, truoc.dy, (truoc.dx + o.dx) / 2, (truoc.dy + o.dy) / 2);
+        truoc = o;
       }
+      than.lineTo(truoc!.dx, truoc.dy);
+    }
+
+    than
+      ..lineTo(w - 3, 0)
+      ..lineTo(phai.first.dx, phai.first.dy);
+    men(phai);
+    than.lineTo(trai.last.dx, trai.last.dy);
+    men(trai.reversed);
+    than.close();
+
+    final khung = Rect.fromLTRB(-16, 0, w + 16, cao);
+    final da = _daXam;
+    c
+      ..save()
+      ..clipPath(than);
+    if (da == null) {
+      c.drawRect(khung, _but..color = m.da);
     } else {
-      // Bụi hoa trên thân đá.
-      for (var i = 0; i < 3; i++) {
-        final o = Offset(8 + r() * (w - 16), 18 + r() * max(1, min(70, h - 24)));
-        for (var k = 0; k < 5; k++) {
-          c.drawCircle(o + Offset.fromDirection(k * 2 * pi / 5, 2.6), 2.1, _but..color = m.hoa);
-        }
-        c.drawCircle(o, 1.6, _but..color = const Color(0xFFF6C234));
+      // Ảnh 384 điểm trải trên 96 đơn vị, phủ trọn bề ngang vách để không lộ trục đối xứng; khối trên lật ảnh lại để sáng vẫn từ phía trên xuống.
+      const k = 0.25;
+      final toi = Color.lerp(m.daToi, m.da, 0.15)!, sang = Color.lerp(m.daSang, Colors.white, 0.1)!;
+      final mt = Matrix4.translationValues(-16 - r() * 12, r() * 400, 0)..scaleByDouble(k, laTren ? -k : k, 1, 1);
+      c.drawRect(
+        khung,
+        Paint()
+          ..shader = ui.ImageShader(da, TileMode.mirror, TileMode.mirror, mt.storage, filterQuality: FilterQuality.low)
+          ..colorFilter = ColorFilter.matrix(<double>[
+            sang.r - toi.r, 0, 0, 0, toi.r * 255, //
+            sang.g - toi.g, 0, 0, 0, toi.g * 255,
+            sang.b - toi.b, 0, 0, 0, toi.b * 255,
+            0, 0, 0, 0, 255,
+          ]),
+      );
+    }
+
+    // Thớ ngang và khe nứt dọc: nét tối kèm nét hứng sáng ở cạnh dưới, gom thành hai đường để vẽ hai lần là xong.
+    final nutToi = Path(), nutSang = Path();
+    final lech = laTren ? -1.6 : 1.6;
+    for (var y = 24 + r() * 16; y < cao; y += 26 + r() * 34) {
+      final q = (r() - 0.5) * 10, n = (r() - 0.5) * 7;
+      // Thớ không chạy hết bề ngang: chừa một đoạn ở một bên cho tự nhiên.
+      final x0 = r() < 0.4 ? 8 + r() * 14 : -14.0, x1 = x0 < 0 && r() < 0.5 ? w - 20 + r() * 12 : w + 14;
+      for (final (p, l) in [(nutToi, 0.0), (nutSang, lech)]) {
+        p
+          ..moveTo(x0, y + l)
+          ..quadraticBezierTo(x0 + (x1 - x0) * 0.3, y + q + l, x0 + (x1 - x0) * 0.55, y + n + l)
+          ..quadraticBezierTo(x0 + (x1 - x0) * 0.8, y + n - q * 0.5 + l, x1, y + q * 0.6 + l);
       }
+      if (r() < 0.7) {
+        final x = 8 + r() * (w - 16), d = 12 + r() * 22, g = (r() - 0.5) * 9;
+        for (final (p, l) in [(nutToi, 0.0), (nutSang, 1.3)]) {
+          p
+            ..moveTo(x + l, y)
+            ..quadraticBezierTo(x + g + l, y + d * 0.4, x + g * 0.3 + l, y + d * 0.65)
+            ..quadraticBezierTo(x - g * 0.3 + l, y + d * 0.85, x + g * 0.5 + l, y + d);
+        }
+      }
+    }
+    Paint net(Color mau, double day) => Paint()
+      ..color = mau
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeWidth = day;
+    c
+      ..drawPath(nutSang, net(m.daSang.withValues(alpha: 0.75), 1.1))
+      ..drawPath(nutToi, net(Color.lerp(m.daToi, Colors.black, 0.35)!.withValues(alpha: 0.75), 1.6))
+      // Khối tròn: trái hứng sáng, phải khuất; sát miệng khe tối đi vì có thảm cỏ che.
+      ..drawRect(
+          khung,
+          Paint()
+            ..shader = ui.Gradient.linear(const Offset(-12, 0), const Offset(w + 12, 0), [
+              m.daSang.withValues(alpha: 0.5), m.daSang.withValues(alpha: 0), const Color(0x00000000), const Color(0x80101018), //
+            ], const [0, 0.34, 0.55, 1]))
+      ..drawRect(khung, Paint()..shader = ui.Gradient.linear(Offset.zero, const Offset(0, 30), const [Color(0x70100C08), Color(0x00100C08)]));
+
+    // Mảng rêu bám mép.
+    final reuNhat = Color.lerp(m.reu, m.daSang, 0.3)!, reuToi = Color.lerp(m.reu, Colors.black, 0.32)!;
+    final mang = Path();
+    for (var i = 0; i < 2 + h ~/ 70; i++) {
+      final o = Offset(r() < 0.5 ? -3 + r() * 12 : w - 9 + r() * 12, 26 + r() * max(1.0, h - 26));
+      for (var k = 0; k < 6; k++) {
+        mang.addOval(Rect.fromCircle(center: o + Offset((r() - 0.5) * 13, (r() - 0.5) * 11), radius: 1.3 + r() * 2.6));
+      }
+    }
+    c
+      ..drawPath(mang, _but..color = m.reu.withValues(alpha: 0.85))
+      ..restore();
+
+    if (laTren) {
+      // Dây leo bò trên thân đá, lá so le.
+      final day = Path(), la = Path();
+      for (final x0 in [5 + r() * 7, w * 0.5 + (r() - 0.5) * 12, w - 12 + r() * 7]) {
+        final dai = min(h, 26 + r() * 44), q = (r() - 0.5) * 16;
+        day
+          ..moveTo(x0, 4)
+          ..quadraticBezierTo(x0 + q, dai * 0.5, x0, dai);
+        for (var y = 12.0, i = 0; y < dai; y += 5.5, i++) {
+          final t = y / dai, x = x0 + q * 2 * t * (1 - t), g = i.isEven ? 1.0 : -1.0;
+          la
+            ..moveTo(x, y)
+            ..quadraticBezierTo(x + 2.5 * g, y + 4.5, x + 6.5 * g, y + 2)
+            ..quadraticBezierTo(x + 5 * g, y - 2.5, x, y)
+            ..close();
+        }
+      }
+      c
+        ..drawPath(day, net(reuToi, 1.5))
+        ..drawPath(la, _but..color = m.reu);
+    }
+
+    // Thảm cỏ ở miệng khe: ba lớp, tua rủ về phía thân đá.
+    for (final (mau, dy, k) in [(reuToi, 3.0, 1.0), (m.reu, 0.5, 0.75), (reuNhat, -0.5, 0.4)]) {
+      final p = Path()
+        ..moveTo(-1, dy)
+        ..quadraticBezierTo(w / 2, dy - 3, w + 1, dy);
+      var x = w + 1.5;
+      while (x > -1) {
+        final b = min(x + 1.5, 4.5 + r() * 4);
+        p.quadraticBezierTo(x + 0.6, dy + (9 + r() * 10) * k, x - b, dy + 4 * k);
+        x -= b;
+      }
+      c.drawPath(p..close(), _but..color = mau);
+    }
+    if (!laTren) {
+      // Lá cỏ mảnh và hoa dại trên mặt đá dưới.
+      final co = Path(), coNhat = Path();
+      for (var i = 0; i < 13; i++) {
+        final x = 2 + r() * (w - 4), l = 4 + r() * 6, q = (r() - 0.5) * 8;
+        (i.isEven ? co : coNhat)
+          ..moveTo(x - 1, 1)
+          ..quadraticBezierTo(x, -l * 0.6, x + q, -l)
+          ..quadraticBezierTo(x + 1.5, -l * 0.5, x + 1.2, 1)
+          ..close();
+      }
+      final canh = Path(), nhuy = Path();
+      for (var i = 0; i < 3; i++) {
+        final o = Offset(6 + (w - 12) * (i + r()) / 3, r() * 5);
+        for (var k = 0; k < 5; k++) {
+          canh.addOval(Rect.fromCircle(center: o + Offset.fromDirection(k * 2 * pi / 5, 2.2), radius: 1.8));
+        }
+        nhuy.addOval(Rect.fromCircle(center: o, radius: 1.3));
+      }
+      c
+        ..drawPath(co, _but..color = m.reu)
+        ..drawPath(coNhat, _but..color = reuNhat)
+        ..drawPath(canh, _but..color = m.hoa)
+        ..drawPath(nhuy, _but..color = const Color(0xFFF6C234));
     }
     c.restore();
   }

@@ -1,4 +1,5 @@
 // Ảnh chụp app cho trang giới thiệu (Phase G2) - KHÔNG phải test CI (nằm ngoài test/).
+import 'package:chu_chim_vo_canh/giao_dien/canh.dart';
 import 'package:chu_chim_vo_canh/giao_dien/man_choi.dart';
 import 'package:chu_chim_vo_canh/giao_dien/man_phu.dart';
 import 'package:chu_chim_vo_canh/giao_dien/tuy_chon.dart';
@@ -12,6 +13,9 @@ import 'phong_chup.dart';
 
 void main() {
   setUpAll(napPhong);
+
+  // Kết cấu đá giải mã ngoài đồng hồ giả của bài thử.
+  setUp(() => TestWidgetsFlutterBinding.instance.runAsync(VeTheGioi.napDa));
 
   NoiLuuBoNho noi([String canh = 'ngay']) {
     final n = NoiLuuBoNho();
