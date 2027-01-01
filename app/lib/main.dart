@@ -10,7 +10,7 @@ const thongTinGame = ThongTinGame(
   id: 'chu-chim-vo-canh',
   ten: 'Chú Chim Vỗ Cánh',
   moTa: 'Điều khiển chú chim sáo bay qua vách đá Núi Cấm, nhặt trái thốt nốt - sáu chặng từ Chân núi tới Vồ Bồ Hong.',
-  phienBan: '1.2.0',
+  phienBan: '1.2.1',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF2E6E8E),
   trangWeb: 'game.tsumind.com/chu-chim-vo-canh/',
