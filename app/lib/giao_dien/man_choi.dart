@@ -242,55 +242,58 @@ class _ManChoiState extends State<ManChoi> with SingleTickerProviderStateMixin {
   Widget build(BuildContext context) {
     final tg = _tg;
     final dangBay = tg?.dangBay ?? false;
-    return TuTamDung(
-      khiAn: () {
-        if (dangBay && (!_tamDung || _demNguoc > 0) && !_dangMoHop) unawaited(_moTamDung());
-      },
-      child: PopScope(
-        canPop: !dangBay,
-        onPopInvokedWithResult: (daPop, _) {
-          if (!daPop) unawaited(_moTamDung());
+    return GiuVan(
+      ban: tg != null && tg.trangThai != TrangThai.cho,
+      child: TuTamDung(
+        khiAn: () {
+          if (dangBay && (!_tamDung || _demNguoc > 0) && !_dangMoHop) unawaited(_moTamDung());
         },
-        child: Scaffold(
-          backgroundColor: _mau.troiTren,
-          body: LayoutBuilder(builder: (context, k) {
-            final rong = TheGioi.cao * k.maxWidth / k.maxHeight;
-            if (_tg == null || (rong - _rongTheGioi).abs() > 1 && _tg!.trangThai == TrangThai.cho) {
-              _rongTheGioi = rong;
-              _moi();
-            }
-            return Listener(
-              behavior: HitTestBehavior.opaque,
-              onPointerDown: (_) => _cham(),
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Semantics(
-                    label: 'Bầu trời Núi Cấm. Chạm màn hình để chim sáo vỗ cánh',
-                    child: RepaintBoundary(
-                      child: ValueListenableBuilder<int>(
-                        valueListenable: _lanVe,
-                        builder: (context, lan, _) => CustomPaint(
-                          painter: VeTheGioi(
-                            tg: _tg!,
-                            m: _mau,
-                            pha: _pha,
-                            bien: _bien,
-                            nuoc: _nuoc,
-                            suong: _suong,
-                            lucNhat: _lucNhat,
-                            tRoi: _tRoi,
-                            lanVe: lan,
+        child: PopScope(
+          canPop: !dangBay,
+          onPopInvokedWithResult: (daPop, _) {
+            if (!daPop) unawaited(_moTamDung());
+          },
+          child: Scaffold(
+            backgroundColor: _mau.troiTren,
+            body: LayoutBuilder(builder: (context, k) {
+              final rong = TheGioi.cao * k.maxWidth / k.maxHeight;
+              if (_tg == null || (rong - _rongTheGioi).abs() > 1 && _tg!.trangThai == TrangThai.cho) {
+                _rongTheGioi = rong;
+                _moi();
+              }
+              return Listener(
+                behavior: HitTestBehavior.opaque,
+                onPointerDown: (_) => _cham(),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Semantics(
+                      label: 'Bầu trời Núi Cấm. Chạm màn hình để chim sáo vỗ cánh',
+                      child: RepaintBoundary(
+                        child: ValueListenableBuilder<int>(
+                          valueListenable: _lanVe,
+                          builder: (context, lan, _) => CustomPaint(
+                            painter: VeTheGioi(
+                              tg: _tg!,
+                              m: _mau,
+                              pha: _pha,
+                              bien: _bien,
+                              nuoc: _nuoc,
+                              suong: _suong,
+                              lucNhat: _lucNhat,
+                              tRoi: _tRoi,
+                              lanVe: lan,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  SafeArea(child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.4, child: Builder(builder: (_) => _hud(_tg!)))),
-                ],
-              ),
-            );
-          }),
+                    SafeArea(child: MediaQuery.withClampedTextScaling(maxScaleFactor: 1.4, child: Builder(builder: (_) => _hud(_tg!)))),
+                  ],
+                ),
+              );
+            }),
+          ),
         ),
       ),
     );

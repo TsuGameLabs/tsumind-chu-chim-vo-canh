@@ -4,7 +4,12 @@
 
 ## [Chưa phát hành]
 
-## [1.1.0] - chờ ký và đăng
+## [1.1.2] - 01/01/2027
+
+### Đổi
+- Có bản mới khi đang chơi thì màn "Cần cập nhật ứng dụng" chờ tới hết ván (tối đa 10 phút), không làm mất ván và kết quả.
+
+## [1.1.0] - 30/12/2026
 
 ### Thêm
 - Bay tập: vào thẳng chặng đã từng bay tới để luyện, không tính kỷ lục.

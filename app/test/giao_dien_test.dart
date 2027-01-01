@@ -102,8 +102,10 @@ void main() {
   testWidgets('tiếp tục sau tạm dừng: đếm 3-2-1, trong lúc đếm chim đứng yên', (t) async {
     await t.pumpWidget(UngDungGame(thongTin: thongTinGame, noi: noiDaXemHuongDan(), manDau: (_) => const ManChoi(hatGiong: 1)));
     await t.pump(const Duration(milliseconds: 100));
+    expect(t.widget<GiuVan>(find.byType(GiuVan)).ban, isFalse, reason: 'chưa bay thì không hoãn khoá cập nhật');
     await t.tapAt(const Offset(200, 400));
     await t.pump(const Duration(milliseconds: 100));
+    expect(t.widget<GiuVan>(find.byType(GiuVan)).ban, isTrue, reason: 'đang bay');
     await t.tap(find.byTooltip('Tạm dừng'));
     await t.pump(const Duration(milliseconds: 500));
     await t.tap(find.text('Tiếp tục'));
