@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 import 'package:tsumind_game_kit/tsumind_game_kit.dart';
 
+import 'giao_dien/canh.dart';
 import 'giao_dien/man_phu.dart';
 
 const thongTinGame = ThongTinGame(
   id: 'chu-chim-vo-canh',
   ten: 'Chú Chim Vỗ Cánh',
   moTa: 'Điều khiển chú chim sáo bay qua vách đá Núi Cấm, nhặt trái thốt nốt - sáu chặng từ Chân núi tới Vồ Bồ Hong.',
-  phienBan: '1.1.2',
+  phienBan: '1.2.0',
   logo: 'assets/logo.png',
   mauNhan: Color(0xFF2E6E8E),
   trangWeb: 'game.tsumind.com/chu-chim-vo-canh/',
@@ -18,4 +21,7 @@ const thongTinGame = ThongTinGame(
   ],
 );
 
-Future<void> main() => chayGame(thongTin: thongTinGame, manDau: (_) => const ManChinh());
+Future<void> main() => chayGame(thongTin: thongTinGame, manDau: (_) {
+  unawaited(VeTheGioi.napDa());
+  return const ManChinh();
+});
